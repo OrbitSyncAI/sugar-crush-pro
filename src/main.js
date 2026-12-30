@@ -129,28 +129,40 @@ app.innerHTML = `
       <div class="card-box">
         <h3>Top 5 Power Boosters</h3>
         <p>Use coins earned from levels & events to stock up on powers.</p>
-        <div class="shop-list">
-          <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">🔨</span><div><div class="shop-item-title">Hammer x2 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-hammer">3</span></span></div><div class="shop-item-sub">Smash any candy or frosting</div></div></div>
-            <button class="btn btn-gold" data-buy="hammer" style="padding:7px 13px;font-size:13px;">100 🪙</button>
+        <div class="shop-list" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="shop-item" style="flex-direction:column;text-align:center;padding:12px 10px;">
+            <span style="font-size:28px;">🔨</span>
+            <div class="shop-item-title" style="justify-content:center;margin-top:4px;">Hammer x2</div>
+            <div class="shop-item-sub">Smash any tile</div>
+            <div style="font-size:11px;font-weight:800;color:#4de0ff;margin:4px 0 8px;">In Bag: <span id="own-hammer">3</span></div>
+            <button class="btn btn-gold" data-buy="hammer" style="width:100%;padding:7px 8px;font-size:13px;">100 🪙</button>
           </div>
-          <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">🔄</span><div><div class="shop-item-title">Free Swap x2 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-swap">2</span></span></div><div class="shop-item-sub">Swap any two candies freely</div></div></div>
-            <button class="btn btn-gold" data-buy="swap" style="padding:7px 13px;font-size:13px;">120 🪙</button>
+          <div class="shop-item" style="flex-direction:column;text-align:center;padding:12px 10px;">
+            <span style="font-size:28px;">🔄</span>
+            <div class="shop-item-title" style="justify-content:center;margin-top:4px;">Free Swap x2</div>
+            <div class="shop-item-sub">Swap any 2 candies</div>
+            <div style="font-size:11px;font-weight:800;color:#4de0ff;margin:4px 0 8px;">In Bag: <span id="own-swap">2</span></div>
+            <button class="btn btn-gold" data-buy="swap" style="width:100%;padding:7px 8px;font-size:13px;">120 🪙</button>
           </div>
-          <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">⚡</span><div><div class="shop-item-title">Striped Brush x2 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-striped">2</span></span></div><div class="shop-item-sub">Turn candy into row blaster</div></div></div>
-            <button class="btn btn-gold" data-buy="striped" style="padding:7px 13px;font-size:13px;">130 🪙</button>
+          <div class="shop-item" style="flex-direction:column;text-align:center;padding:12px 10px;">
+            <span style="font-size:28px;">⚡</span>
+            <div class="shop-item-title" style="justify-content:center;margin-top:4px;">Striped x2</div>
+            <div class="shop-item-sub">Row blaster power</div>
+            <div style="font-size:11px;font-weight:800;color:#4de0ff;margin:4px 0 8px;">In Bag: <span id="own-striped">2</span></div>
+            <button class="btn btn-gold" data-buy="striped" style="width:100%;padding:7px 8px;font-size:13px;">130 🪙</button>
           </div>
-          <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">💥</span><div><div class="shop-item-title">Wrapped Bomb x2 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-wrapped">2</span></span></div><div class="shop-item-sub">Turn candy into 3×3 bomb</div></div></div>
-            <button class="btn btn-gold" data-buy="wrapped" style="padding:7px 13px;font-size:13px;">140 🪙</button>
+          <div class="shop-item" style="flex-direction:column;text-align:center;padding:12px 10px;">
+            <span style="font-size:28px;">💥</span>
+            <div class="shop-item-title" style="justify-content:center;margin-top:4px;">Wrapped x2</div>
+            <div class="shop-item-sub">3×3 explosion bomb</div>
+            <div style="font-size:11px;font-weight:800;color:#4de0ff;margin:4px 0 8px;">In Bag: <span id="own-wrapped">2</span></div>
+            <button class="btn btn-gold" data-buy="wrapped" style="width:100%;padding:7px 8px;font-size:13px;">140 🪙</button>
           </div>
-          <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">💣</span><div><div class="shop-item-title">Color Bomb x1 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-bomb">1</span></span></div><div class="shop-item-sub">Clears all of one color</div></div></div>
-            <button class="btn btn-gold" data-buy="bomb" style="padding:7px 13px;font-size:13px;">150 🪙</button>
+          <div class="shop-item" style="grid-column:span 2;flex-direction:row;padding:12px;">
+            <div class="shop-item-left"><span style="font-size:26px;">💣</span><div><div class="shop-item-title">Color Bomb x1</div><div class="shop-item-sub">Clears all candies of one color • <span style="color:#4de0ff;font-weight:800;">In Bag: <span id="own-bomb">1</span></span></div></div></div>
+            <button class="btn btn-gold" data-buy="bomb" style="padding:8px 14px;font-size:13px;">150 🪙</button>
           </div>
-          <div id="shop-lives-row" class="shop-item hidden">
+          <div id="shop-lives-row" class="shop-item hidden" style="grid-column:span 2;">
             <div class="shop-item-left"><span style="font-size:22px;">❤️</span><div><div class="shop-item-title">Full Lives</div><div class="shop-item-sub">Refill all ${MAX_LIVES} lives instantly</div></div></div>
             <button class="btn btn-gold" data-buy="lives" style="padding:7px 13px;font-size:13px;">80 🪙</button>
           </div>

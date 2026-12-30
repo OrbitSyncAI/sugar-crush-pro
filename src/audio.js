@@ -29,31 +29,33 @@ class SoundEngine {
 
   startBgm() {
     if (this.bgmTimer || !this.enabled || !this.ctx) return;
-    // Soft, eco-friendly pentatonic ambient marimba + warm pad (copyright-free)
-    const melody = [
-      392.00, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00,
-      329.63, 392.00, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00
+    // Energetic action-game electronic synth beat (original, copyright-free)
+    const arp = [
+      220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 293.66, 329.63,
+      220.00, 261.63, 329.63, 523.25, 493.88, 392.00, 329.63, 261.63
     ];
-    const bass = [
-      130.81, 130.81, 146.83, 146.83, 164.81, 164.81, 196.00, 196.00,
-      130.81, 130.81, 110.00, 110.00, 174.61, 174.61, 196.00, 196.00
-    ];
+    const bass = [55.00, 55.00, 65.41, 65.41, 73.42, 73.42, 82.41, 65.41];
     this.bgmTimer = setInterval(() => {
       if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
-      const idx = this.bgmStep % melody.length;
-      const n = melody[idx];
-      const b = bass[idx];
-      // Warm gentle sine pluck
-      this.playTone(n, 0.36, 'sine', 0.024, n * 1.003);
-      // Soft harmonic shimmer on beats
-      if (idx % 4 === 0) {
-        this.playTone(n * 1.5, 0.48, 'sine', 0.011);
+      const step = this.bgmStep % 16;
+      const n = arp[step];
+      const b = bass[Math.floor(step / 2) % bass.length];
+      // Punchy synth lead
+      this.playTone(n, 0.14, 'sawtooth', 0.018, n * 0.995);
+      // Driving sub bass on every beat
+      if (step % 2 === 0) {
+        this.playTone(b, 0.22, 'triangle', 0.055, b * 0.85);
       }
-      if (idx % 2 === 0) {
-        this.playTone(b, 0.52, 'sine', 0.022);
+      // Electronic kick pulse on quarter beats
+      if (step % 4 === 0) {
+        this.playTone(120, 0.09, 'sine', 0.075, 42);
+      }
+      // Crisp hi-hat tick on off-beats
+      if (step % 2 === 1) {
+        this.playTone(4200, 0.025, 'square', 0.006, 2600);
       }
       this.bgmStep++;
-    }, 440);
+    }, 185);
   }
 
   stopBgm() {
