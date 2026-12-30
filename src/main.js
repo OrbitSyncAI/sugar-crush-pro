@@ -42,6 +42,7 @@ app.innerHTML = `
     </div>
     <button id="btn-play" class="btn btn-primary">PLAY LEVEL <span id="play-level-num">1</span></button>
     <button id="btn-daily" class="btn btn-gold hidden">🎁 CLAIM DAILY REWARD</button>
+    <div style="font-size:11px;color:rgba(255,255,255,0.65);font-weight:700;margin-top:6px;">© 2026–2027 Sohel • All Rights Reserved</div>
   </section>
 
   <!-- WORLDS / LEVEL MAP SCREEN -->
@@ -194,6 +195,7 @@ app.innerHTML = `
         </div>
         <button id="btn-check-update" class="btn btn-gold" style="width:100%;margin-top:10px;padding:10px;font-size:13px;">🔄 CHECK FOR UPDATES (v1.0.0)</button>
         <div id="update-status" style="font-size:12px;color:#ffe97d;margin-top:8px;text-align:center;"></div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.6);text-align:center;margin-top:12px;">© 2026–2027 Sohel (Bathuwa Khas, Raebareli, UP) • All Rights Reserved</div>
       </div>
     </div>
   </section>
