@@ -67,28 +67,40 @@ app.innerHTML = `
   <!-- EVENTS SCREEN -->
   <section id="events-screen" class="screen hidden">
     <div class="topbar">
-      <div class="topbar-title">🎉 Events & Rewards</div>
-      <div class="pill" style="padding:5px 10px;font-size:12px;">🪙 <span id="events-coins">250</span></div>
+      <div class="topbar-title">Events & Rewards</div>
+      <div class="pill" style="padding:5px 10px;font-size:12px;">Coins: <span id="events-coins">250</span></div>
     </div>
     <div class="scroll-body">
-      <div class="card-box">
-        <h3>🎆 New Year 2027 Festival</h3>
-        <p>Celebrate the New Year! Claim a special festival bundle with coins & power-ups.</p>
-        <button id="btn-ny-event" class="btn btn-gold" style="width:100%;">CLAIM FESTIVAL PACK (+200 🪙)</button>
+      <div class="card-box" style="border-color:rgba(255,224,85,0.65);background:linear-gradient(135deg,rgba(104,28,128,0.88),rgba(50,12,84,0.92));">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="margin:0;">New Year 2027 Festival</h3>
+          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:#ffe055;color:#4a2200;letter-spacing:0.6px;">LIMITED</span>
+        </div>
+        <p>Celebrate the New Year season with a bonus bundle containing 200 coins and starter power-ups.</p>
+        <button id="btn-ny-event" class="btn btn-gold" style="width:100%;">CLAIM FESTIVAL PACK</button>
       </div>
-      <div class="card-box">
-        <h3>🏆 Weekend Star Rush</h3>
-        <p>Collect stars across any of the 1,200 levels to win extra coins & glory!</p>
-        <button id="btn-star-rush" class="btn btn-secondary" style="width:100%;">CHECK STARS & CLAIM (+75 🪙)</button>
+      <div class="card-box" style="border-color:rgba(77,224,255,0.5);background:linear-gradient(135deg,rgba(32,58,122,0.85),rgba(34,12,72,0.92));">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="margin:0;color:#8ae8ff;">Weekend Star Rush</h3>
+          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:#4de0ff;color:#052940;letter-spacing:0.6px;">CHALLENGE</span>
+        </div>
+        <p>Earn 3 stars across any levels to unlock a 75-coin bonus reward.</p>
+        <button id="btn-star-rush" class="btn btn-secondary" style="width:100%;">CHECK STARS & CLAIM</button>
       </div>
-      <div class="card-box">
-        <h3>⚡ Power Surge Drop</h3>
-        <p>Limited-time event bonus: grab a free Hammer + Striped starter combo!</p>
+      <div class="card-box" style="border-color:rgba(255,92,168,0.55);background:linear-gradient(135deg,rgba(116,24,88,0.85),rgba(42,10,68,0.92));">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="margin:0;color:#ffb0d8;">Power Surge Drop</h3>
+          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:#ff5ca8;color:#fff;letter-spacing:0.6px;">FREE DROP</span>
+        </div>
+        <p>Claim a complimentary Hammer and Striped Brush combo to clear tough stages.</p>
         <button id="btn-surge-event" class="btn btn-primary" style="width:100%;padding:11px 20px;font-size:15px;">CLAIM POWER SURGE</button>
       </div>
       <div class="card-box wheel-wrap">
-        <h3 style="margin:0;">🎡 Daily Booster Spin</h3>
-        <p style="margin:0;">Spin once every day to win Coins, Hammers, or Bombs!</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:4px;">
+          <h3 style="margin:0;">Daily Booster Spin</h3>
+          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:#2cd66b;color:#063619;letter-spacing:0.6px;">DAILY</span>
+        </div>
+        <p style="margin:0;width:100%;text-align:left;">One free spin every day. Extra spins cost 50 coins.</p>
         <div class="wheel-pointer">🔻</div>
         <div class="wheel-stage">
           <div id="spin-wheel" class="spin-wheel">
