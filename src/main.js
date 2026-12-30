@@ -155,6 +155,15 @@ app.innerHTML = `
         </div>
       </div>
       <div class="card-box">
+        <h3>Follow Creator</h3>
+        <p>Support us & watch latest videos on our official channels!</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="https://www.youtube.com/@msohelkhan001" target="_blank" rel="noopener" class="btn btn-secondary" style="flex:1;text-align:center;text-decoration:none;padding:9px 10px;font-size:12px;">▶ YouTube</a>
+          <a href="https://www.instagram.com/msohelkhan001/?hl=en" target="_blank" rel="noopener" class="btn btn-primary" style="flex:1;text-align:center;text-decoration:none;padding:9px 10px;font-size:12px;border-width:2px;box-shadow:none;">📸 Instagram</a>
+          <a href="https://www.facebook.com/profile.php?id=61597565542541" target="_blank" rel="noopener" class="btn btn-secondary" style="flex:1;text-align:center;text-decoration:none;padding:9px 10px;font-size:12px;">👍 Facebook</a>
+        </div>
+      </div>
+      <div class="card-box">
         <h3>About Sugar Crush Pro</h3>
         <p>Version 1.0.0 • 1,200 Levels • 24 Worlds • 6 Powers • 100% Original Assets.</p>
         <button id="btn-reset-save" class="btn btn-gold" style="width:100%;">RESET PROGRESS</button>
@@ -196,6 +205,19 @@ app.innerHTML = `
     <button class="nav-item" data-tab="shop"><span class="n-icon">🛒</span><span>Shop</span></button>
     <button class="nav-item" data-tab="menu"><span class="n-icon">⚙️</span><span>Menu</span></button>
   </nav>
+
+  <!-- SOCIAL AD PROMO MODAL -->
+  <div id="ad-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 id="ad-platform" class="modal-title" style="font-size:22px;">▶ YouTube Spotlight</h2>
+      <p id="ad-desc" style="font-size:13px;color:#e6cfff;margin:0 0 14px;">Check out our latest video to support the game & earn +50 Coins!</p>
+      <a id="ad-link" href="https://www.youtube.com/@msohelkhan001" target="_blank" rel="noopener" class="btn btn-secondary" style="display:inline-block;text-decoration:none;margin-bottom:14px;">OPEN CHANNEL / VIDEO</a>
+      <div class="modal-actions">
+        <button id="btn-ad-claim" class="btn btn-gold" disabled>WAIT 5s...</button>
+        <button id="btn-ad-close" class="btn btn-icon" style="width:auto;padding:8px 16px;font-size:13px;margin:0 auto;">Close</button>
+      </div>
+    </div>
+  </div>
 
   <!-- RESULT MODAL -->
   <div id="result-modal" class="modal-backdrop hidden">
@@ -512,9 +534,46 @@ document.getElementById('btn-spin').addEventListener('click', () => {
   }, 3250);
 });
 
-// Shop
+// Shop — Random Creator Profile Ad Modal (+50 Coins)
+const SOCIAL_PROMOS = [
+  { name: '▶ YouTube Spotlight', desc: 'Watch our latest videos on @msohelkhan001 & earn +50 Coins!', url: 'https://www.youtube.com/@msohelkhan001' },
+  { name: '📸 Instagram Reels', desc: 'Check out latest reels on @msohelkhan001 & earn +50 Coins!', url: 'https://www.instagram.com/msohelkhan001/?hl=en' },
+  { name: '👍 Facebook Page', desc: 'Follow our official Facebook page & earn +50 Coins!', url: 'https://www.facebook.com/profile.php?id=61597565542541' }
+];
+let adTimer = null;
 document.getElementById('btn-shop-ad').addEventListener('click', () => {
-  sound.booster(); save.coins += 50; persistSave(save); updateHomeUI();
+  const pick = SOCIAL_PROMOS[Math.floor(Math.random() * SOCIAL_PROMOS.length)];
+  document.getElementById('ad-platform').textContent = pick.name;
+  document.getElementById('ad-desc').textContent = pick.desc;
+  document.getElementById('ad-link').href = pick.url;
+  const claimBtn = document.getElementById('btn-ad-claim');
+  claimBtn.disabled = true;
+  let left = 5;
+  claimBtn.textContent = `WAIT ${left}s...`;
+  document.getElementById('ad-modal').classList.remove('hidden');
+  clearInterval(adTimer);
+  adTimer = setInterval(() => {
+    left--;
+    if (left <= 0) {
+      clearInterval(adTimer);
+      claimBtn.disabled = false;
+      claimBtn.textContent = 'CLAIM +50 🪙';
+    } else {
+      claimBtn.textContent = `WAIT ${left}s...`;
+    }
+  }, 1000);
+});
+document.getElementById('btn-ad-claim').addEventListener('click', () => {
+  const claimBtn = document.getElementById('btn-ad-claim');
+  if (claimBtn.disabled) return;
+  save.coins += 50; persistSave(save); sound.booster();
+  confetti({ particleCount: 55, spread: 60 });
+  document.getElementById('ad-modal').classList.add('hidden');
+  updateHomeUI();
+});
+document.getElementById('btn-ad-close').addEventListener('click', () => {
+  clearInterval(adTimer);
+  document.getElementById('ad-modal').classList.add('hidden');
 });
 const SHOP_PRICES = {
   hammer: { cost: 100, qty: 2 }, swap: { cost: 120, qty: 2 },

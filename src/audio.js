@@ -29,26 +29,31 @@ class SoundEngine {
 
   startBgm() {
     if (this.bgmTimer || !this.enabled || !this.ctx) return;
-    // Cheerful, original Candy Kingdom marimba/synth loop (100% copyright-free)
+    // Soft, eco-friendly pentatonic ambient marimba + warm pad (copyright-free)
     const melody = [
-      523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
-      523.25, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25, 523.25
+      392.00, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00,
+      329.63, 392.00, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00
     ];
     const bass = [
-      130.81, 130.81, 196.00, 196.00, 220.00, 220.00, 174.61, 196.00,
-      130.81, 130.81, 196.00, 196.00, 220.00, 174.61, 196.00, 130.81
+      130.81, 130.81, 146.83, 146.83, 164.81, 164.81, 196.00, 196.00,
+      130.81, 130.81, 110.00, 110.00, 174.61, 174.61, 196.00, 196.00
     ];
     this.bgmTimer = setInterval(() => {
       if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
       const idx = this.bgmStep % melody.length;
       const n = melody[idx];
       const b = bass[idx];
-      this.playTone(n, 0.22, 'sine', 0.032, n * 1.005);
+      // Warm gentle sine pluck
+      this.playTone(n, 0.36, 'sine', 0.024, n * 1.003);
+      // Soft harmonic shimmer on beats
+      if (idx % 4 === 0) {
+        this.playTone(n * 1.5, 0.48, 'sine', 0.011);
+      }
       if (idx % 2 === 0) {
-        this.playTone(b, 0.34, 'triangle', 0.028);
+        this.playTone(b, 0.52, 'sine', 0.022);
       }
       this.bgmStep++;
-    }, 340);
+    }, 440);
   }
 
   stopBgm() {
