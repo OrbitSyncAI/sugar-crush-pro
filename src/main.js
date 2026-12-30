@@ -176,8 +176,7 @@ app.innerHTML = `
       </div>
       <div class="card-box">
         <h3>About Sugar Crush Pro</h3>
-        <p>Version 1.0.0 • 1,200 Levels • 24 Worlds • 6 Powers • 100% Original Assets.</p>
-        <button id="btn-reset-save" class="btn btn-gold" style="width:100%;">RESET PROGRESS</button>
+        <p>Version 1.0.0 • 1,200 Levels • 24 Worlds • Top 5 Powers • 100% Original Assets.</p>
       </div>
     </div>
   </section>
@@ -662,12 +661,6 @@ function toggleSound() {
 }
 document.getElementById('btn-game-sound').addEventListener('click', toggleSound);
 document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
-document.getElementById('btn-reset-save').addEventListener('click', () => {
-  if (confirm('Reset all progress back to Level 1?')) {
-    localStorage.removeItem('sugar_crush_pro_save_v1');
-    location.reload();
-  }
-});
 
 // In-game Top 5 Boosters with first-attempt guide
 const POWER_GUIDES = {
