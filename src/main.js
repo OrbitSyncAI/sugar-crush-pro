@@ -175,8 +175,13 @@ app.innerHTML = `
         </div>
       </div>
       <div class="card-box">
-        <h3>About Sugar Crush Pro</h3>
-        <p>Version 1.0.0 • 1,200 Levels • 24 Worlds • Top 5 Powers • 100% Original Assets.</p>
+        <h3>App Info & Legal</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <button class="btn btn-secondary" data-info="about" style="padding:10px 8px;font-size:12px;">ℹ️ About</button>
+          <button class="btn btn-secondary" data-info="contact" style="padding:10px 8px;font-size:12px;">📧 Contact</button>
+          <button class="btn btn-secondary" data-info="privacy" style="padding:10px 8px;font-size:12px;">🔒 Privacy Policy</button>
+          <button class="btn btn-secondary" data-info="terms" style="padding:10px 8px;font-size:12px;">📜 Terms</button>
+        </div>
       </div>
     </div>
   </section>
@@ -236,6 +241,17 @@ app.innerHTML = `
         <button id="btn-pause-resume" class="btn btn-primary" style="padding:12px 24px;font-size:17px;">▶ RESUME</button>
         <button id="btn-pause-restart" class="btn btn-gold">🔄 RESTART LEVEL</button>
         <button id="btn-pause-home" class="btn btn-secondary">🏠 HOME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO MODAL (About / Contact / Privacy / Terms) -->
+  <div id="info-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align:left;max-height:80vh;overflow-y:auto;">
+      <h2 id="info-title" class="modal-title" style="font-size:22px;text-align:center;">About</h2>
+      <div id="info-body" style="font-size:13px;line-height:1.55;color:#f0e0ff;margin:10px 0 18px;"></div>
+      <div class="modal-actions">
+        <button id="btn-info-close" class="btn btn-primary" style="padding:10px 20px;font-size:15px;">CLOSE</button>
       </div>
     </div>
   </div>
@@ -661,6 +677,40 @@ function toggleSound() {
 }
 document.getElementById('btn-game-sound').addEventListener('click', toggleSound);
 document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
+
+// Legal & App Info pages (About / Contact / Privacy / Terms)
+const INFO_PAGES = {
+  about: {
+    title: 'ℹ️ About Sugar Crush Pro',
+    body: `<p><strong>Sugar Crush Pro v1.0.0</strong> is an original Match-3 puzzle game featuring <strong>1,200 progressive levels</strong> across <strong>24 Worlds</strong>, Top 5 Power Boosters, Daily Spin Wheel, and seasonal Events.</p><p>Built with 100% original graphics, offline Web Audio music & sound effects, and full mobile responsiveness for Android & iOS.</p>`
+  },
+  contact: {
+    title: '📧 Contact & Support',
+    body: `<p>Have feedback, suggestions, or found a bug? Reach out to our official creator channels:</p><p>• <strong>YouTube:</strong> @msohelkhan001<br>• <strong>Instagram:</strong> @msohelkhan001<br>• <strong>Facebook:</strong> Official Sugar Crush Pro Page</p>`
+  },
+  privacy: {
+    title: '🔒 Privacy Policy',
+    body: `<p>We respect your privacy. <strong>Sugar Crush Pro</strong> stores your game progress (unlocked levels, stars, coins, and boosters) locally on your device using browser/app storage.</p><p>We do not sell, share, or collect personal contact information inside the app.</p>`
+  },
+  terms: {
+    title: '📜 Terms of Service',
+    body: `<p>By playing Sugar Crush Pro, you agree to use the game fairly for personal entertainment. Virtual coins, lives, and boosters have no real-world monetary value.</p><p>All branding, icons, music, and code are original works.</p>`
+  }
+};
+document.querySelectorAll('[data-info]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const page = INFO_PAGES[btn.dataset.info];
+    if (!page) return;
+    sound.click();
+    document.getElementById('info-title').textContent = page.title;
+    document.getElementById('info-body').innerHTML = page.body;
+    document.getElementById('info-modal').classList.remove('hidden');
+  });
+});
+document.getElementById('btn-info-close').addEventListener('click', () => {
+  sound.click();
+  document.getElementById('info-modal').classList.add('hidden');
+});
 
 // In-game Top 5 Boosters with first-attempt guide
 const POWER_GUIDES = {
