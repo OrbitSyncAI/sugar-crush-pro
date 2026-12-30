@@ -167,12 +167,13 @@ export class CandyRenderer {
         if (!candy) continue;
 
         const isHint = state.hintCells && state.hintCells.some((hc) => hc.row === r && hc.col === c);
-        const hintScale = isHint && !state.selected ? 1 + 0.06 * Math.sin(time * 7) : 1;
+        const idleBreath = 1 + 0.025 * Math.sin(time * 2.8 + r * 0.7 + c * 0.9);
+        const hintScale = isHint && !state.selected ? 1 + 0.09 * Math.sin(time * 8) : 1;
         const cx = bx + (candy.col + 0.5) * cs;
         const cy = by + (candy.row + 0.5) * cs;
-        const scale = candy.scale * hintScale;
+        const scale = candy.scale * idleBreath * hintScale;
 
-        this.drawCandy(ctx, cx, cy, cs * 0.42 * scale, candy, time);
+        this.drawCandy(ctx, cx, cy, cs * 0.43 * scale, candy, time);
       }
     }
 
@@ -358,10 +359,19 @@ export class CandyRenderer {
     ctx.strokeStyle = 'rgba(255,255,255,0.45)';
     ctx.stroke();
 
-    // Specular glossy highlight
-    ctx.fillStyle = 'rgba(255,255,255,0.48)';
+    // Specular glossy highlight (studio dual-sheen)
+    ctx.fillStyle = 'rgba(255,255,255,0.58)';
     ctx.beginPath();
-    ctx.ellipse(-r * 0.28, -r * 0.32, r * 0.32, r * 0.16, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(-r * 0.28, -r * 0.34, r * 0.34, r * 0.16, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath();
+    ctx.arc(-r * 0.42, -r * 0.1, r * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    // Bottom rim bounce light
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(r * 0.12, r * 0.46, r * 0.32, r * 0.1, 0.25, 0, Math.PI * 2);
     ctx.fill();
 
     // Striped candy visual overlay
