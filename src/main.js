@@ -164,6 +164,17 @@ app.innerHTML = `
         </div>
       </div>
       <div class="card-box">
+        <h3>Visual Guide (Powers & Combos)</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+          <div class="shop-item" style="flex-direction:column;gap:4px;"><span style="font-size:22px;">🔴🔴🔴</span><div class="shop-item-sub">Match 3 → Clear</div></div>
+          <div class="shop-item" style="flex-direction:column;gap:4px;"><span style="font-size:22px;">⚡</span><div class="shop-item-sub">Match 4 → Striped</div></div>
+          <div class="shop-item" style="flex-direction:column;gap:4px;"><span style="font-size:22px;">💥</span><div class="shop-item-sub">L / T → Wrapped 3×3</div></div>
+          <div class="shop-item" style="flex-direction:column;gap:4px;"><span style="font-size:22px;">💣</span><div class="shop-item-sub">Match 5 → Color Bomb</div></div>
+          <div class="shop-item" style="flex-direction:column;gap:4px;"><span style="font-size:22px;">🔨</span><div class="shop-item-sub">Hammer → Smash 1</div></div>
+          <div class="shop-item" style="flex-direction:column;gap:4px;"><span style="font-size:22px;">🔄</span><div class="shop-item-sub">Free Swap → Any 2</div></div>
+        </div>
+      </div>
+      <div class="card-box">
         <h3>About Sugar Crush Pro</h3>
         <p>Version 1.0.0 • 1,200 Levels • 24 Worlds • 6 Powers • 100% Original Assets.</p>
         <button id="btn-reset-save" class="btn btn-gold" style="width:100%;">RESET PROGRESS</button>
@@ -174,7 +185,7 @@ app.innerHTML = `
   <!-- GAME SCREEN -->
   <section id="game-screen" class="screen hidden">
     <div class="game-hud">
-      <button id="btn-game-back" class="btn btn-icon">⬅️</button>
+      <button id="btn-game-pause" class="btn btn-icon" title="Pause">⏸️</button>
       <div class="hud-box"><div class="hud-label">Level</div><div id="hud-level" class="hud-value">1</div></div>
       <div class="hud-box"><div class="hud-label">Moves</div><div id="hud-moves" class="hud-value">20</div></div>
       <div class="hud-box"><div class="hud-label">Score</div><div id="hud-score" class="hud-value">0</div></div>
@@ -214,6 +225,18 @@ app.innerHTML = `
       <div class="modal-actions">
         <button id="btn-ad-claim" class="btn btn-gold" disabled>WAIT 5s...</button>
         <button id="btn-ad-close" class="btn btn-icon" style="width:auto;padding:8px 16px;font-size:13px;margin:0 auto;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL (Resume / Restart / Home) -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">Game Paused</h2>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button id="btn-pause-resume" class="btn btn-primary" style="padding:12px 24px;font-size:17px;">▶ RESUME</button>
+        <button id="btn-pause-restart" class="btn btn-gold">🔄 RESTART LEVEL</button>
+        <button id="btn-pause-home" class="btn btn-secondary">🏠 HOME</button>
       </div>
     </div>
   </div>
@@ -468,7 +491,24 @@ document.querySelectorAll('.nav-item').forEach((n) => {
 document.getElementById('btn-play').addEventListener('click', () => { sound.click(); startLevel(save.unlockedLevel); });
 document.getElementById('btn-world-prev').addEventListener('click', () => { sound.click(); viewedWorldIdx = Math.max(0, viewedWorldIdx - 1); renderLevelMap(); });
 document.getElementById('btn-world-next').addEventListener('click', () => { sound.click(); viewedWorldIdx = Math.min(WORLDS.length - 1, viewedWorldIdx + 1); renderLevelMap(); });
-document.getElementById('btn-game-back').addEventListener('click', () => { sound.click(); showScreen('home'); });
+document.getElementById('btn-game-pause').addEventListener('click', () => {
+  sound.click();
+  document.getElementById('pause-modal').classList.remove('hidden');
+});
+document.getElementById('btn-pause-resume').addEventListener('click', () => {
+  sound.click();
+  document.getElementById('pause-modal').classList.add('hidden');
+});
+document.getElementById('btn-pause-restart').addEventListener('click', () => {
+  sound.click();
+  document.getElementById('pause-modal').classList.add('hidden');
+  startLevel(currentLevelId);
+});
+document.getElementById('btn-pause-home').addEventListener('click', () => {
+  sound.click();
+  document.getElementById('pause-modal').classList.add('hidden');
+  showScreen('home');
+});
 document.getElementById('btn-modal-map').addEventListener('click', () => { sound.click(); document.getElementById('result-modal').classList.add('hidden'); showScreen('map'); });
 
 // Daily reward
