@@ -127,7 +127,7 @@ app.innerHTML = `
     </div>
     <div class="scroll-body">
       <div class="card-box">
-        <h3>6 Power Boosters</h3>
+        <h3>Top 5 Power Boosters</h3>
         <p>Use coins earned from levels & events to stock up on powers.</p>
         <div class="shop-list">
           <div class="shop-item">

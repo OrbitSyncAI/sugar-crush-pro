@@ -629,15 +629,18 @@ html, body, #app {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  gap: 10px;
+  padding: 11px 12px;
   border-radius: 16px;
-  background: rgba(255,255,255,0.1);
-  border: 1.5px solid rgba(255,255,255,0.2);
+  background: linear-gradient(180deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.06) 100%);
+  border: 1.5px solid rgba(255,255,255,0.22);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
-.shop-item-left { display: flex; align-items: center; gap: 10px; text-align: left; }
-.shop-item-title { font-size: 14px; font-weight: 900; }
-.shop-item-sub { font-size: 11px; color: var(--muted); }
+.shop-item-left { display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0; flex: 1; }
+.shop-item-title { font-size: 13.5px; font-weight: 900; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.shop-item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.shop-item .btn-gold { flex: 0 0 auto; min-width: 72px; white-space: nowrap; }
 
 /* MODALS */
 .modal-backdrop {
