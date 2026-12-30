@@ -1,23 +1,9 @@
-# GEMINI.md — Sugar Crush Pro Project Rules
+# GEMINI.md — Sugar Crush Pro Rules & Conventions
 
-## Project Identity
-- **Name**: Sugar Crush Pro
-- **Repo**: `https://github.com/OrbitSyncAI/sugar-crush-pro`
-- **Stack**: Vite 6 + Vanilla ES Modules + HTML5 Canvas + Web Audio API + Capacitor 7 (Android & iOS)
-
-## Strict Rules
-1. **No Auto-Compile / No Auto-Release**:
-   - GitHub Actions workflows (`.github/workflows/build-android.yml` and `build-ios.yml`) MUST remain **`workflow_dispatch` only** (never trigger on `push` unless the user explicitly asks).
-   - Never run a GitHub build or create a GitHub release until the user explicitly requests it.
-2. **Real Features Only (No Demos)**:
-   - Every mechanic, level, booster, save state, timer, and sound effect must be real and functional offline.
-   - Keep `vite.config.js` using `base: './'` so Capacitor WebView loads assets cleanly on Android and iOS.
-3. **Code Organization**:
-   - Game logic lives in `src/engine.js` (zero DOM dependency).
-   - Rendering lives in `src/renderer.js` (high-DPI Canvas).
-   - Level definitions live in `src/levels.js`.
-   - Audio SFX live in `src/audio.js` (Web Audio synthesizer).
-   - Persistence lives in `src/storage.js` (`localStorage`).
-   - UI screens and input wiring live in `src/main.js` and `src/styles.css`.
-4. **Documentation**:
-   - Whenever major features or build configs change, update `project.md` and `project_setup.md`.
+- **Owner / Copyright**: `© 2026–2027 Sohel (Bathuwa Khas, District Raebareli, UP – 229001, India)`
+- **Repo (PUBLIC)**: `https://github.com/OrbitSyncAI/sugar-crush-pro`
+- **Save Key**: `sugar_crush_pro_save_v1` (NEVER rename or wipe on updates so player progress is preserved!)
+- **Compile Policy**: Both GitHub Actions workflows (`build-android.yml`, `build-ios.yml`) are strictly `workflow_dispatch` — only trigger compiles when the user explicitly requests it.
+- **No Reset Progress Button**: Keep progress safe inside Menu.
+- **Top 5 Powers Only**: `hammer`, `swap`, `striped`, `wrapped`, `bomb`.
+- **Full Lives Rule**: Only show the Full Lives purchase option in Shop when `lives === 0`.

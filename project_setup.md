@@ -1,46 +1,23 @@
 # Sugar Crush Pro — Setup & Build Guide
 
-## 1. Local Development Setup
+## Local Development
 ```bash
 npm install
 npm run dev
 ```
-Open the shown local URL (default `http://localhost:5174`) in your browser or mobile device on the same Wi-Fi.
+Live URL: `http://localhost:5174/` (automatically framed as a mobile phone on desktop viewports).
 
-## 2. Production Web Build & Capacitor Sync
+## Production Web Build & Capacitor Sync
 ```bash
 npm run build
 npx cap sync
 ```
-This compiles the web bundle into `dist/` and copies it into both `android/` and `ios/`.
 
-## 3. Android APK Build (GitHub Actions — Manual Only)
-This repo includes `.github/workflows/build-android.yml` configured with **`workflow_dispatch`**.
-1. Push your latest code to GitHub (`main` branch).
-2. Go to **GitHub → Actions → Build Android APK**.
-3. Click **Run workflow** (only when you want to compile).
-4. Once finished, download `app-debug.apk` from the workflow **Artifacts** section.
+## GitHub Actions Builds (Manual `workflow_dispatch` Only)
+- **Android APK**: `.github/workflows/build-android.yml`
+  - Download compiled APK from **GitHub → Actions → Build Android APK → Artifacts (`sugar-crush-pro-debug-apk`)**.
+- **iOS Simulator Build**: `.github/workflows/build-ios.yml`
+  - Runs on `macos-latest` and verifies Xcode compilation cleanly.
 
-### Optional Local Android Build
-Requires Android Studio + JDK 21:
-```bash
-npx cap open android
-```
-
-## 4. iOS Build (GitHub Actions — Manual Only)
-This repo includes `.github/workflows/build-ios.yml` configured with **`workflow_dispatch`** (runs on `macos-latest`).
-1. Go to **GitHub → Actions → Build iOS App**.
-2. Click **Run workflow**.
-3. It builds the iOS simulator archive to verify compilation cleanly.
-
-### Optional Local iOS Build
-Requires macOS + Xcode:
-```bash
-npx cap open ios
-```
-
-## 5. Versioning Checklist
-Before any release build requested by the user:
-- Update `version` in `package.json`.
-- Update `versionCode` & `versionName` in `android/app/build.gradle`.
-- Update `MARKETING_VERSION` in `ios/App/App.xcodeproj` if releasing to App Store.
+## In-App Update Flow
+When publishing a new version, create a **GitHub Release** with a new tag (e.g., `v1.1.0`). The app's `Menu → CHECK FOR UPDATES` button checks `https://api.github.com/repos/OrbitSyncAI/sugar-crush-pro/releases/latest` and displays the new version alongside the installed version.
