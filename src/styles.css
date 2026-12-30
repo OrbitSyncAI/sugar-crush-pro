@@ -667,3 +667,39 @@ html, body, #app {
 .modal-stars { font-size: 36px; margin: 8px 0; letter-spacing: 6px; }
 .modal-score { font-size: 19px; font-weight: 900; margin: 6px 0 16px; color: #ffd6f0; }
 .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* ANIMATED TOAST POPUP */
+.toast-popup {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px) scale(0.92);
+  z-index: 90;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff70bc 0%, #9b22a8 100%);
+  border: 2.5px solid #fff3ad;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+  white-space: nowrap;
+}
+
+.toast-popup.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.toast-popup.error {
+  background: linear-gradient(180deg, #ff4b6b 0%, #a8102e 100%);
+}
+
+@media (min-width: 520px) {
+  .toast-popup {
+    position: absolute;
+  }
+}

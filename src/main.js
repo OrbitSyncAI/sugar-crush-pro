@@ -241,6 +241,9 @@ app.innerHTML = `
     </div>
   </div>
 
+  <!-- ANIMATED TOAST POPUP -->
+  <div id="toast-popup" class="toast-popup"></div>
+
   <!-- RESULT MODAL -->
   <div id="result-modal" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -620,13 +623,33 @@ const SHOP_PRICES = {
   bomb: { cost: 150, qty: 1 }, moves: { cost: 110, qty: 1 },
   lives: { cost: 80, qty: 0 }
 };
+let toastTimer = null;
+function showToast(msg, isError = false) {
+  const el = document.getElementById('toast-popup');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('error', isError);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+}
+
 document.querySelectorAll('[data-buy]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const key = btn.dataset.buy; const item = SHOP_PRICES[key];
-    if (!item || save.coins < item.cost) { sound.invalid(); return; }
+    if (!item || save.coins < item.cost) {
+      sound.invalid();
+      showToast('Not enough coins!', true);
+      return;
+    }
     save.coins -= item.cost;
-    if (key === 'lives') save.lives = MAX_LIVES;
-    else save.boosters[key] = (save.boosters[key] || 0) + item.qty;
+    if (key === 'lives') {
+      save.lives = MAX_LIVES;
+      showToast(`❤️ Lives Refilled! (-${item.cost} 🪙)`);
+    } else {
+      save.boosters[key] = (save.boosters[key] || 0) + item.qty;
+      showToast(`✅ Purchased ${key.toUpperCase()} x${item.qty}! (-${item.cost} 🪙)`);
+    }
     sound.booster(); persistSave(save); updateHomeUI(); updateBoosterUI();
   });
 });
