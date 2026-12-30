@@ -24,8 +24,17 @@ jobs:
       - name: Sync Capacitor iOS
         run: npx cap sync ios
 
-      - name: Build iOS Simulator (No Signing)
+      - name: Build iOS App (No Signing) & Package Unsigned IPA
         working-directory: ios/App
         run: |
           pod install
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r SugarCrushPro-unsigned.ipa Payload
+
+      - name: Upload Unsigned iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: sugar-crush-pro-ios-ipa
+          path: ios/App/SugarCrushPro-unsigned.ipa
