@@ -9,13 +9,13 @@ export class CandyRenderer {
     this.cellSize = 48;
     this.rows = 8;
     this.cols = 8;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 3);
   }
 
   resize(width, height, rows, cols) {
     this.rows = rows;
     this.cols = cols;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 3);
     this.canvas.width = Math.max(1, Math.floor(width * this.dpr));
     this.canvas.height = Math.max(1, Math.floor(height * this.dpr));
     this.canvas.style.width = `${width}px`;

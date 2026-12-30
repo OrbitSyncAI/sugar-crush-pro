@@ -14,12 +14,12 @@ export const WORLDS = [
 ];
 
 export const CANDY_COLORS = [
-  { id: 0, name: 'Ruby Berry',  hex: '#ff3b5c', light: '#ff8da1', dark: '#b31233', shape: 'heart' },
-  { id: 1, name: 'Amber Pop',   hex: '#ff8c1a', light: '#ffc980', dark: '#b84d00', shape: 'lozenge' },
-  { id: 2, name: 'Sunny Drop',  hex: '#ffd926', light: '#fff2a6', dark: '#b89200', shape: 'drop' },
-  { id: 3, name: 'Mint Cube',   hex: '#2cd66b', light: '#8ef5b3', dark: '#107a37', shape: 'square' },
-  { id: 4, name: 'Azure Orb',   hex: '#2f8dff', light: '#99c9ff', dark: '#0c4ab3', shape: 'circle' },
-  { id: 5, name: 'Royal Gem',   hex: '#a84dff', light: '#dcb0ff', dark: '#5e14b3', shape: 'diamond' }
+  { id: 0, name: 'Ruby Berry',  hex: '#ff2356', light: '#ff9ab2', dark: '#9e0028', shape: 'heart' },
+  { id: 1, name: 'Amber Pop',   hex: '#ff7d00', light: '#ffd18c', dark: '#a84300', shape: 'lozenge' },
+  { id: 2, name: 'Sunny Drop',  hex: '#ffd500', light: '#fff6b3', dark: '#a67b00', shape: 'drop' },
+  { id: 3, name: 'Mint Cube',   hex: '#00d96b', light: '#99ffca', dark: '#006e35', shape: 'square' },
+  { id: 4, name: 'Azure Orb',   hex: '#1a8cff', light: '#a3d1ff', dark: '#00419e', shape: 'circle' },
+  { id: 5, name: 'Royal Gem',   hex: '#a633ff', light: '#e2b3ff', dark: '#52009e', shape: 'diamond' }
 ];
 
 // Deterministic seeded pseudo-random generator so every level (1..1200) is always identical
