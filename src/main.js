@@ -192,6 +192,8 @@ app.innerHTML = `
           <button class="btn btn-secondary" data-info="privacy" style="padding:10px 8px;font-size:12px;">🔒 Privacy Policy</button>
           <button class="btn btn-secondary" data-info="terms" style="padding:10px 8px;font-size:12px;">📜 Terms</button>
         </div>
+        <button id="btn-check-update" class="btn btn-gold" style="width:100%;margin-top:10px;padding:10px;font-size:13px;">🔄 CHECK FOR UPDATES (v1.0.0)</button>
+        <div id="update-status" style="font-size:12px;color:#ffe97d;margin-top:8px;text-align:center;"></div>
       </div>
     </div>
   </section>
@@ -771,6 +773,32 @@ document.querySelectorAll('[data-info]').forEach((btn) => {
 document.getElementById('btn-info-close').addEventListener('click', () => {
   sound.click();
   document.getElementById('info-modal').classList.add('hidden');
+});
+
+// GitHub Release Update Checker (shows current vs latest release version)
+const CURRENT_VERSION = 'v1.0.0';
+document.getElementById('btn-check-update').addEventListener('click', async () => {
+  const statusEl = document.getElementById('update-status');
+  statusEl.textContent = 'Checking GitHub releases...';
+  sound.click();
+  try {
+    const res = await fetch('https://api.github.com/repos/OrbitSyncAI/sugar-crush-pro/releases/latest');
+    if (!res.ok) {
+      statusEl.textContent = `Current: ${CURRENT_VERSION} • You are up to date! (No newer release published yet)`;
+      return;
+    }
+    const data = await res.json();
+    const latest = data.tag_name || CURRENT_VERSION;
+    if (latest !== CURRENT_VERSION) {
+      statusEl.innerHTML = `🎉 New Version <strong>${latest}</strong> available! (Installed: ${CURRENT_VERSION})<br><a href="${data.html_url}" target="_blank" rel="noopener" style="color:#4de0ff;">Download Update</a>`;
+      showToast(`New update ${latest} available!`);
+    } else {
+      statusEl.textContent = `✅ Up to date! Current Version: ${CURRENT_VERSION}`;
+      showToast('You have the latest version!');
+    }
+  } catch {
+    statusEl.textContent = `Current: ${CURRENT_VERSION} • Connect to internet to check updates.`;
+  }
 });
 
 // In-game Top 5 Boosters with first-attempt guide
