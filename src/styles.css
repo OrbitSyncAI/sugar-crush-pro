@@ -366,9 +366,19 @@ html, body, #app {
   z-index: 2;
 }
 
+.wheel-stage {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .spin-wheel {
-  width: 190px;
-  height: 190px;
+  position: relative;
+  width: 220px;
+  height: 220px;
   border-radius: 50%;
   border: 6px solid #fff3ad;
   background: conic-gradient(
@@ -379,25 +389,41 @@ html, body, #app {
     #2f8dff 240deg 300deg,
     #a84dff 300deg 360deg
   );
-  box-shadow: 0 10px 26px rgba(0,0,0,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.55);
   transition: transform 3.2s cubic-bezier(0.17, 0.89, 0.24, 1);
+  overflow: hidden;
+}
+
+.wheel-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.65);
+  transform-origin: center center;
+  pointer-events: none;
 }
 
 .wheel-center {
-  width: 54px;
-  height: 54px;
+  position: absolute;
+  z-index: 3;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: #fff8d6;
+  background: radial-gradient(circle at 35% 30%, #fffdf0, #ffd86b);
+  border: 3px solid #fff;
   color: #5a1f8f;
   font-weight: 900;
   font-size: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  box-shadow: 0 5px 14px rgba(0,0,0,0.45);
+  pointer-events: none;
 }
 
 /* WORLDS & LEVEL MAP */

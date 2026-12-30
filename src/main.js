@@ -79,8 +79,18 @@ app.innerHTML = `
         <h3 style="margin:0;">🎡 Daily Booster Spin</h3>
         <p style="margin:0;">Spin once every day to win Coins, Hammers, or Bombs!</p>
         <div class="wheel-pointer">🔻</div>
-        <div id="spin-wheel" class="spin-wheel"><div class="wheel-center">SPIN</div></div>
-        <button id="btn-spin" class="btn btn-primary" style="padding:11px 28px;font-size:16px;">SPIN NOW</button>
+        <div class="wheel-stage">
+          <div id="spin-wheel" class="spin-wheel">
+            <span class="wheel-label" style="transform:translate(-50%,-50%) rotate(30deg) translateY(-68px);">🪙 100</span>
+            <span class="wheel-label" style="transform:translate(-50%,-50%) rotate(90deg) translateY(-68px);">🔨 x1</span>
+            <span class="wheel-label" style="transform:translate(-50%,-50%) rotate(150deg) translateY(-68px);">🔄 x1</span>
+            <span class="wheel-label" style="transform:translate(-50%,-50%) rotate(210deg) translateY(-68px);">⚡ x1</span>
+            <span class="wheel-label" style="transform:translate(-50%,-50%) rotate(270deg) translateY(-68px);">💥 x1</span>
+            <span class="wheel-label" style="transform:translate(-50%,-50%) rotate(330deg) translateY(-68px);">💣 x1</span>
+          </div>
+          <div class="wheel-center">SPIN</div>
+        </div>
+        <button id="btn-spin" class="btn btn-primary" style="padding:11px 28px;font-size:16px;">FREE SPIN</button>
         <div id="spin-result" style="font-size:14px;font-weight:900;color:#ffe97d;min-height:20px;"></div>
       </div>
     </div>
@@ -276,6 +286,12 @@ function updateHomeUI() {
   const icon = save.soundEnabled ? '🔊' : '🔇';
   document.getElementById('btn-game-sound').textContent = icon;
   document.getElementById('btn-menu-sound').textContent = save.soundEnabled ? 'ON' : 'OFF';
+
+  const spinBtn = document.getElementById('btn-spin');
+  if (spinBtn) {
+    const today = new Date().toDateString();
+    spinBtn.textContent = save.lastSpinDate === today ? 'SPIN AGAIN (50 🪙)' : 'FREE SPIN';
+  }
 }
 
 function renderLevelMap() {
@@ -460,24 +476,39 @@ const SPIN_PRIZES = [
   { label: '+1 Wrapped 💥', apply: () => { save.boosters.wrapped += 1; } },
   { label: '+1 Color Bomb 💣', apply: () => { save.boosters.bomb += 1; } }
 ];
+let spinning = false;
 document.getElementById('btn-spin').addEventListener('click', () => {
+  if (spinning) return;
   const today = new Date().toDateString();
-  if (save.lastSpinDate === today) {
-    document.getElementById('spin-result').textContent = 'Come back tomorrow for your next spin!';
-    sound.invalid(); return;
+  const isFree = save.lastSpinDate !== today;
+  const SPIN_COST = 50;
+  if (!isFree) {
+    if (save.coins < SPIN_COST) {
+      document.getElementById('spin-result').textContent = `Need ${SPIN_COST} coins to spin again!`;
+      sound.invalid(); return;
+    }
+    save.coins -= SPIN_COST;
+    persistSave(save);
+    updateHomeUI();
+  } else {
+    save.lastSpinDate = today;
   }
+  spinning = true;
   const idx = Math.floor(Math.random() * SPIN_PRIZES.length);
-  wheelDeg += 1440 + idx * 60 + 30;
+  const targetOffset = (360 - (idx * 60 + 30)) % 360;
+  wheelDeg = wheelDeg - (wheelDeg % 360) + 1440 + targetOffset;
   document.getElementById('spin-wheel').style.transform = `rotate(${wheelDeg}deg)`;
-  save.lastSpinDate = today;
+  document.getElementById('spin-result').textContent = isFree ? 'Spinning...' : 'Spinning... (-50 🪙)';
   sound.click();
   setTimeout(() => {
     SPIN_PRIZES[idx].apply();
     persistSave(save);
     sound.win();
     confetti({ particleCount: 70, spread: 70 });
-    document.getElementById('spin-result').textContent = `You won ${SPIN_PRIZES[idx].label}!`;
+    document.getElementById('spin-result').textContent = `Won ${SPIN_PRIZES[idx].label}! Added to inventory.`;
+    spinning = false;
     updateHomeUI();
+    updateBoosterUI();
   }, 3250);
 });
 
