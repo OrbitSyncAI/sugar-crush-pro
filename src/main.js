@@ -598,16 +598,26 @@ const SOCIAL_PROMOS = [
   { name: '👍 Facebook Page', desc: 'Follow our official Facebook page & earn +50 Coins!', url: 'https://www.facebook.com/profile.php?id=61597565542541' }
 ];
 let adTimer = null;
+let adOpened = false;
 document.getElementById('btn-shop-ad').addEventListener('click', () => {
   const pick = SOCIAL_PROMOS[Math.floor(Math.random() * SOCIAL_PROMOS.length)];
+  adOpened = false;
   document.getElementById('ad-platform').textContent = pick.name;
   document.getElementById('ad-desc').textContent = pick.desc;
   document.getElementById('ad-link').href = pick.url;
   const claimBtn = document.getElementById('btn-ad-claim');
   claimBtn.disabled = true;
-  let left = 5;
-  claimBtn.textContent = `WAIT ${left}s...`;
+  claimBtn.textContent = 'OPEN CHANNEL FIRST';
+  clearInterval(adTimer);
   document.getElementById('ad-modal').classList.remove('hidden');
+});
+document.getElementById('ad-link').addEventListener('click', () => {
+  if (adOpened) return;
+  adOpened = true;
+  const claimBtn = document.getElementById('btn-ad-claim');
+  let left = 5;
+  claimBtn.disabled = true;
+  claimBtn.textContent = `WAIT ${left}s...`;
   clearInterval(adTimer);
   adTimer = setInterval(() => {
     left--;
