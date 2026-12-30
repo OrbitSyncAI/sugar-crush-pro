@@ -1,0 +1,15 @@
+{
+  "appId": "com.sugarcrush.pro",
+  "appName": "Sugar Crush Pro",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#2b0d4e"
+  },
+  "ios": {
+    "backgroundColor": "#2b0d4e",
+    "contentInset": "never"
+  }
+}
