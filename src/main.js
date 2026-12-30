@@ -10,10 +10,25 @@ const save = loadSave();
 sound.setEnabled(save.soundEnabled);
 
 let viewedWorldIdx = getWorldForLevel(save.unlockedLevel).index;
+let wheelDeg = 0;
 
 const app = document.getElementById('app');
 app.innerHTML = `
-  <!-- HOME SCREEN -->
+  <!-- AMBIENT GLOW BACKGROUND -->
+  <div class="bg-fx">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- APP OPEN PRELOADER -->
+  <div id="preloader" class="preloader">
+    <img src="./icon.svg" alt="Sugar Crush Pro" class="preload-icon" />
+    <div class="preload-bar"><div id="preload-fill" class="preload-fill"></div></div>
+    <div id="preload-text" class="preload-text">Loading Sweet World...</div>
+  </div>
+
+  <!-- HOME SCREEN (DEFAULT) -->
   <section id="home-screen" class="screen home-screen">
     <img src="./icon.svg" alt="Sugar Crush Pro Icon" class="home-icon" />
     <div class="logo-badge">
@@ -21,25 +36,19 @@ app.innerHTML = `
       <p class="logo-sub">PRO SAGA • ${TOTAL_LEVELS} LEVELS</p>
     </div>
     <div class="status-pills">
-      <div class="pill">❤️ <span id="home-lives">5</span>/<span id="home-max-lives">${MAX_LIVES}</span> <small id="home-life-timer"></small></div>
+      <div class="pill">❤️ <span id="home-lives">5</span>/${MAX_LIVES} <small id="home-life-timer"></small></div>
       <div class="pill">🪙 <span id="home-coins">250</span></div>
       <div class="pill">⭐ <span id="home-stars">0</span></div>
     </div>
     <button id="btn-play" class="btn btn-primary">PLAY LEVEL <span id="play-level-num">1</span></button>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-      <button id="btn-levels" class="btn btn-secondary">🌍 WORLDS (${TOTAL_LEVELS})</button>
-      <button id="btn-shop" class="btn btn-gold">🛒 SHOP</button>
-    </div>
     <button id="btn-daily" class="btn btn-gold hidden">🎁 CLAIM DAILY REWARD</button>
-    <button id="btn-home-sound" class="btn btn-icon" title="Toggle Sound">🔊</button>
   </section>
 
-  <!-- LEVEL MAP SCREEN -->
+  <!-- WORLDS / LEVEL MAP SCREEN -->
   <section id="map-screen" class="screen hidden">
     <div class="topbar">
-      <button id="btn-map-back" class="btn btn-icon">⬅️</button>
-      <div class="topbar-title">Worlds & Levels</div>
-      <div class="pill" style="padding:5px 10px;font-size:13px;">❤️ <span id="map-lives">5</span></div>
+      <div class="topbar-title">🌍 Worlds & Levels</div>
+      <div class="pill" style="padding:5px 10px;font-size:12px;">❤️ <span id="map-lives">5</span></div>
     </div>
     <div class="world-bar">
       <button id="btn-world-prev" class="btn btn-icon">◀</button>
@@ -54,22 +63,102 @@ app.innerHTML = `
     </div>
   </section>
 
+  <!-- EVENTS SCREEN -->
+  <section id="events-screen" class="screen hidden">
+    <div class="topbar">
+      <div class="topbar-title">🎉 Events & Rewards</div>
+      <div class="pill" style="padding:5px 10px;font-size:12px;">🪙 <span id="events-coins">250</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="card-box">
+        <h3>🎆 New Year 2027 Festival</h3>
+        <p>Celebrate the New Year! Claim a special festival bundle with coins & power-ups.</p>
+        <button id="btn-ny-event" class="btn btn-gold" style="width:100%;">CLAIM FESTIVAL PACK (+200 🪙)</button>
+      </div>
+      <div class="card-box wheel-wrap">
+        <h3 style="margin:0;">🎡 Daily Booster Spin</h3>
+        <p style="margin:0;">Spin once every day to win Coins, Hammers, or Bombs!</p>
+        <div class="wheel-pointer">🔻</div>
+        <div id="spin-wheel" class="spin-wheel"><div class="wheel-center">SPIN</div></div>
+        <button id="btn-spin" class="btn btn-primary" style="padding:11px 28px;font-size:16px;">SPIN NOW</button>
+        <div id="spin-result" style="font-size:14px;font-weight:900;color:#ffe97d;min-height:20px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP SCREEN -->
+  <section id="shop-screen" class="screen hidden">
+    <div class="topbar">
+      <div class="topbar-title">🛒 Candy Shop</div>
+      <div class="pill" style="padding:5px 10px;font-size:12px;">🪙 <span id="shop-coins">250</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="card-box">
+        <h3>6 Power Boosters</h3>
+        <p>Use coins earned from levels & events to stock up on powers.</p>
+        <div class="shop-list">
+          <div class="shop-item">
+            <div class="shop-item-left"><span style="font-size:22px;">🔨</span><div><div class="shop-item-title">Hammer x2</div><div class="shop-item-sub">Smash any candy or frosting</div></div></div>
+            <button class="btn btn-gold" data-buy="hammer" style="padding:7px 13px;font-size:13px;">100 🪙</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-left"><span style="font-size:22px;">🔄</span><div><div class="shop-item-title">Free Swap x2</div><div class="shop-item-sub">Swap any two candies freely</div></div></div>
+            <button class="btn btn-gold" data-buy="swap" style="padding:7px 13px;font-size:13px;">120 🪙</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-left"><span style="font-size:22px;">⚡</span><div><div class="shop-item-title">Striped Brush x2</div><div class="shop-item-sub">Turn candy into row blaster</div></div></div>
+            <button class="btn btn-gold" data-buy="striped" style="padding:7px 13px;font-size:13px;">130 🪙</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-left"><span style="font-size:22px;">💥</span><div><div class="shop-item-title">Wrapped Bomb x2</div><div class="shop-item-sub">Turn candy into 3×3 bomb</div></div></div>
+            <button class="btn btn-gold" data-buy="wrapped" style="padding:7px 13px;font-size:13px;">140 🪙</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-left"><span style="font-size:22px;">💣</span><div><div class="shop-item-title">Color Bomb x1</div><div class="shop-item-sub">Clears all of one color</div></div></div>
+            <button class="btn btn-gold" data-buy="bomb" style="padding:7px 13px;font-size:13px;">150 🪙</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-left"><span style="font-size:22px;">➕</span><div><div class="shop-item-title">+5 Moves x1</div><div class="shop-item-sub">Add 5 extra moves mid-game</div></div></div>
+            <button class="btn btn-gold" data-buy="moves" style="padding:7px 13px;font-size:13px;">110 🪙</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-left"><span style="font-size:22px;">❤️</span><div><div class="shop-item-title">Full Lives</div><div class="shop-item-sub">Refill all ${MAX_LIVES} lives</div></div></div>
+            <button class="btn btn-gold" data-buy="lives" style="padding:7px 13px;font-size:13px;">80 🪙</button>
+          </div>
+        </div>
+        <button id="btn-shop-ad" class="btn btn-secondary" style="width:100%;margin-top:12px;">🎬 WATCH AD FOR +50 COINS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU / SETTINGS SCREEN -->
+  <section id="menu-screen" class="screen hidden">
+    <div class="topbar">
+      <div class="topbar-title">⚙️ Menu & Settings</div>
+    </div>
+    <div class="scroll-body">
+      <div class="card-box">
+        <h3>Audio & Controls</h3>
+        <div class="shop-item">
+          <div class="shop-item-left"><span style="font-size:22px;">🔊</span><div><div class="shop-item-title">Sound Effects</div><div class="shop-item-sub">Toggle pops, blasts & fanfare</div></div></div>
+          <button id="btn-menu-sound" class="btn btn-secondary" style="padding:7px 16px;font-size:13px;">ON</button>
+        </div>
+      </div>
+      <div class="card-box">
+        <h3>About Sugar Crush Pro</h3>
+        <p>Version 1.0.0 • 1,200 Levels • 24 Worlds • 6 Powers • 100% Original Assets.</p>
+        <button id="btn-reset-save" class="btn btn-gold" style="width:100%;">RESET PROGRESS</button>
+      </div>
+    </div>
+  </section>
+
   <!-- GAME SCREEN -->
   <section id="game-screen" class="screen hidden">
     <div class="game-hud">
       <button id="btn-game-back" class="btn btn-icon">⬅️</button>
-      <div class="hud-box">
-        <div class="hud-label">Level</div>
-        <div id="hud-level" class="hud-value">1</div>
-      </div>
-      <div class="hud-box">
-        <div class="hud-label">Moves</div>
-        <div id="hud-moves" class="hud-value">20</div>
-      </div>
-      <div class="hud-box">
-        <div class="hud-label">Score</div>
-        <div id="hud-score" class="hud-value">0</div>
-      </div>
+      <div class="hud-box"><div class="hud-label">Level</div><div id="hud-level" class="hud-value">1</div></div>
+      <div class="hud-box"><div class="hud-label">Moves</div><div id="hud-moves" class="hud-value">20</div></div>
+      <div class="hud-box"><div class="hud-label">Score</div><div id="hud-score" class="hud-value">0</div></div>
       <button id="btn-game-sound" class="btn btn-icon">🔊</button>
     </div>
     <div class="progress-strip">
@@ -80,53 +169,23 @@ app.innerHTML = `
       <canvas id="game-canvas"></canvas>
     </div>
     <div class="booster-bar">
-      <button class="booster-btn" data-booster="hammer">
-        <span class="b-icon">🔨</span>
-        <span>Hammer</span>
-        <span id="cnt-hammer" class="booster-count">3</span>
-      </button>
-      <button class="booster-btn" data-booster="swap">
-        <span class="b-icon">🔄</span>
-        <span>Free Swap</span>
-        <span id="cnt-swap" class="booster-count">2</span>
-      </button>
-      <button class="booster-btn" data-booster="bomb">
-        <span class="b-icon">💣</span>
-        <span>Color Bomb</span>
-        <span id="cnt-bomb" class="booster-count">1</span>
-      </button>
+      <button class="booster-btn" data-booster="hammer"><span class="b-icon">🔨</span><span>Hammer</span><span id="cnt-hammer" class="booster-count">3</span></button>
+      <button class="booster-btn" data-booster="swap"><span class="b-icon">🔄</span><span>Swap</span><span id="cnt-swap" class="booster-count">2</span></button>
+      <button class="booster-btn" data-booster="striped"><span class="b-icon">⚡</span><span>Stripe</span><span id="cnt-striped" class="booster-count">2</span></button>
+      <button class="booster-btn" data-booster="wrapped"><span class="b-icon">💥</span><span>Wrap</span><span id="cnt-wrapped" class="booster-count">2</span></button>
+      <button class="booster-btn" data-booster="bomb"><span class="b-icon">💣</span><span>Bomb</span><span id="cnt-bomb" class="booster-count">1</span></button>
+      <button class="booster-btn" data-booster="moves"><span class="b-icon">➕</span><span>+5</span><span id="cnt-moves" class="booster-count">2</span></button>
     </div>
   </section>
 
-  <!-- SHOP MODAL -->
-  <div id="shop-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h2 class="modal-title">Candy Shop</h2>
-      <div class="pill" style="margin:0 auto 10px;">🪙 <span id="shop-coins">250</span> Coins</div>
-      <div class="shop-list">
-        <div class="shop-item">
-          <div class="shop-item-left"><span style="font-size:24px;">🔨</span><div><div class="shop-item-title">Hammer x2</div><div class="shop-item-sub">Smash any candy or frosting</div></div></div>
-          <button class="btn btn-gold" data-buy="hammer" style="padding:8px 14px;font-size:13px;">100 🪙</button>
-        </div>
-        <div class="shop-item">
-          <div class="shop-item-left"><span style="font-size:24px;">🔄</span><div><div class="shop-item-title">Free Swap x2</div><div class="shop-item-sub">Swap any two candies</div></div></div>
-          <button class="btn btn-gold" data-buy="swap" style="padding:8px 14px;font-size:13px;">120 🪙</button>
-        </div>
-        <div class="shop-item">
-          <div class="shop-item-left"><span style="font-size:24px;">💣</span><div><div class="shop-item-title">Color Bomb x1</div><div class="shop-item-sub">Turn a candy into Color Bomb</div></div></div>
-          <button class="btn btn-gold" data-buy="bomb" style="padding:8px 14px;font-size:13px;">150 🪙</button>
-        </div>
-        <div class="shop-item">
-          <div class="shop-item-left"><span style="font-size:24px;">❤️</span><div><div class="shop-item-title">Full Lives</div><div class="shop-item-sub">Refill all ${MAX_LIVES} lives instantly</div></div></div>
-          <button class="btn btn-gold" data-buy="lives" style="padding:8px 14px;font-size:13px;">80 🪙</button>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button id="btn-shop-ad" class="btn btn-secondary">🎬 FREE +50 COINS</button>
-        <button id="btn-shop-close" class="btn btn-primary" style="padding:11px 24px;font-size:16px;">DONE</button>
-      </div>
-    </div>
-  </div>
+  <!-- BOTTOM NAV (Shown on Home/Worlds/Events/Shop/Menu) -->
+  <nav id="bottom-nav" class="bottom-nav">
+    <button class="nav-item active" data-tab="home"><span class="n-icon">🏠</span><span>Home</span></button>
+    <button class="nav-item" data-tab="map"><span class="n-icon">🌍</span><span>Worlds</span></button>
+    <button class="nav-item" data-tab="events"><span class="n-icon">🎉</span><span>Events</span></button>
+    <button class="nav-item" data-tab="shop"><span class="n-icon">🛒</span><span>Shop</span></button>
+    <button class="nav-item" data-tab="menu"><span class="n-icon">⚙️</span><span>Menu</span></button>
+  </nav>
 
   <!-- RESULT MODAL -->
   <div id="result-modal" class="modal-backdrop hidden">
@@ -136,18 +195,21 @@ app.innerHTML = `
       <div id="modal-score" class="modal-score">Score: 0</div>
       <div class="modal-actions">
         <button id="btn-modal-primary" class="btn btn-primary" style="padding:13px 28px;font-size:18px;">NEXT LEVEL</button>
-        <button id="btn-modal-map" class="btn btn-secondary">LEVEL MAP</button>
+        <button id="btn-modal-map" class="btn btn-secondary">WORLDS</button>
       </div>
     </div>
   </div>
 `;
 
-// DOM refs
 const screens = {
   home: document.getElementById('home-screen'),
   map: document.getElementById('map-screen'),
+  events: document.getElementById('events-screen'),
+  shop: document.getElementById('shop-screen'),
+  menu: document.getElementById('menu-screen'),
   game: document.getElementById('game-screen')
 };
+const bottomNav = document.getElementById('bottom-nav');
 const canvasWrap = document.getElementById('canvas-wrap');
 const canvas = document.getElementById('game-canvas');
 const renderer = new CandyRenderer(canvas);
@@ -157,9 +219,33 @@ let currentLevelId = 1;
 let lastFrame = performance.now();
 let dragStart = null;
 
+// App open preloader animation
+(function runPreloader() {
+  const fill = document.getElementById('preload-fill');
+  const txt = document.getElementById('preload-text');
+  let p = 0;
+  const iv = setInterval(() => {
+    p += Math.random() * 28 + 16;
+    if (p >= 100) {
+      p = 100;
+      fill.style.width = '100%';
+      txt.textContent = 'Ready!';
+      clearInterval(iv);
+      setTimeout(() => {
+        document.getElementById('preloader').classList.add('fade-out');
+      }, 220);
+    } else {
+      fill.style.width = `${Math.round(p)}%`;
+      txt.textContent = p > 60 ? 'Polishing Gems...' : 'Loading Sweet World...';
+    }
+  }, 160);
+})();
+
 function showScreen(name) {
   Object.entries(screens).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
-  if (name === 'home') updateHomeUI();
+  bottomNav.classList.toggle('hidden', name === 'game');
+  document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === name));
+  updateHomeUI();
   if (name === 'map') renderLevelMap();
   if (name === 'game') resizeCanvas();
 }
@@ -174,22 +260,29 @@ function updateHomeUI() {
   document.getElementById('map-lives').textContent = String(lives);
   document.getElementById('home-life-timer').textContent = nextLifeInMs > 0 ? `(${formatTimeMs(nextLifeInMs)})` : '';
   document.getElementById('home-coins').textContent = String(save.coins);
+  document.getElementById('events-coins').textContent = String(save.coins);
   document.getElementById('shop-coins').textContent = String(save.coins);
   document.getElementById('home-stars').textContent = String(totalStars());
   document.getElementById('play-level-num').textContent = String(save.unlockedLevel);
   document.getElementById('btn-daily').classList.toggle('hidden', !canClaimDaily(save));
+
+  const nyBtn = document.getElementById('btn-ny-event');
+  if (save.nyEventClaimed) {
+    nyBtn.textContent = '✅ FESTIVAL PACK CLAIMED';
+    nyBtn.disabled = true;
+    nyBtn.style.opacity = '0.6';
+  }
+
   const icon = save.soundEnabled ? '🔊' : '🔇';
-  document.getElementById('btn-home-sound').textContent = icon;
   document.getElementById('btn-game-sound').textContent = icon;
+  document.getElementById('btn-menu-sound').textContent = save.soundEnabled ? 'ON' : 'OFF';
 }
 
 function renderLevelMap() {
-  updateHomeUI();
   const start = viewedWorldIdx * LEVELS_PER_WORLD + 1;
   const end = Math.min(TOTAL_LEVELS, start + LEVELS_PER_WORLD - 1);
   document.getElementById('world-name').textContent = `World ${viewedWorldIdx + 1}: ${WORLDS[viewedWorldIdx]}`;
   document.getElementById('world-range').textContent = `Levels ${start} – ${end}`;
-
   const grid = document.getElementById('level-grid');
   grid.innerHTML = '';
   for (let id = start; id <= end; id++) {
@@ -202,19 +295,15 @@ function renderLevelMap() {
     btn.innerHTML = unlocked
       ? `<span>${isBoss ? '👑 ' : ''}${id}</span><span class="node-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`
       : `<span>${isBoss ? '👑' : '🔒'}</span><span class="node-stars">${id}</span>`;
-    if (unlocked) {
-      btn.addEventListener('click', () => {
-        sound.click();
-        startLevel(id);
-      });
-    }
+    if (unlocked) btn.addEventListener('click', () => { sound.click(); startLevel(id); });
     grid.appendChild(btn);
   }
 }
 
 function updateBoosterUI() {
-  for (const key of ['hammer', 'swap', 'bomb']) {
-    document.getElementById(`cnt-${key}`).textContent = String(save.boosters[key] || 0);
+  for (const key of ['hammer', 'swap', 'striped', 'wrapped', 'bomb', 'moves']) {
+    const cnt = document.getElementById(`cnt-${key}`);
+    if (cnt) cnt.textContent = String(save.boosters[key] || 0);
     const el = document.querySelector(`.booster-btn[data-booster="${key}"]`);
     el?.classList.toggle('active', engine?.activeBooster === key);
   }
@@ -222,10 +311,7 @@ function updateBoosterUI() {
 
 function startLevel(id) {
   const { lives } = refreshLives(save);
-  if (lives <= 0) {
-    alert('Out of lives! Refill in Shop or wait for recharge.');
-    return;
-  }
+  if (lives <= 0) { alert('Out of lives! Refill in Shop or wait for recharge.'); return; }
   currentLevelId = id;
   const level = getLevel(id);
   document.getElementById('hud-level').textContent = String(id);
@@ -237,9 +323,7 @@ function startLevel(id) {
       const movesEl = document.getElementById('hud-moves');
       movesEl.textContent = String(hud.movesLeft);
       movesEl.classList.toggle('low', hud.movesLeft <= 5);
-
-      const maxTarget = hud.starThresholds[2] || hud.targetScore;
-      const pct = Math.min(100, Math.round((hud.score / maxTarget) * 100));
+      const pct = Math.min(100, Math.round((hud.score / (hud.starThresholds[2] || hud.targetScore)) * 100));
       document.getElementById('progress-fill').style.width = `${pct}%`;
 
       const badges = document.getElementById('obj-badges');
@@ -254,7 +338,7 @@ function startLevel(id) {
           const c = CANDY_COLORS[Number(colorId)];
           const chip = document.createElement('div');
           chip.className = 'obj-chip';
-          chip.innerHTML = `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c.hex};border:1px solid #fff;"></span> ${Math.max(0, left)}`;
+          chip.innerHTML = `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${c.hex};border:1px solid #fff;"></span> ${Math.max(0, left)}`;
           badges.appendChild(chip);
         }
       } else {
@@ -273,15 +357,12 @@ function startLevel(id) {
       return true;
     },
     onWin: ({ score, stars }) => {
-      const prev = save.stars[id] || 0;
-      if (stars > prev) save.stars[id] = stars;
+      if (stars > (save.stars[id] || 0)) save.stars[id] = stars;
       if (score > (save.highScores[id] || 0)) save.highScores[id] = score;
-      if (id >= save.unlockedLevel && id < TOTAL_LEVELS) {
-        save.unlockedLevel = id + 1;
-      }
+      if (id >= save.unlockedLevel && id < TOTAL_LEVELS) save.unlockedLevel = id + 1;
       save.coins += (level.isBoss ? 120 : 40) + stars * 20;
       persistSave(save);
-      confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+      confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
       showResultModal(true, score, stars);
     },
     onLose: ({ score }) => {
@@ -291,7 +372,6 @@ function startLevel(id) {
       showResultModal(false, score, 0);
     }
   });
-
   showScreen('game');
   updateBoosterUI();
 }
@@ -299,9 +379,7 @@ function startLevel(id) {
 function showResultModal(won, score, stars) {
   const modal = document.getElementById('result-modal');
   document.getElementById('modal-title').textContent = won ? 'Sweet Victory!' : 'Out of Moves';
-  document.getElementById('modal-stars').textContent = won
-    ? `${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}`
-    : '💔';
+  document.getElementById('modal-stars').textContent = won ? `${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}` : '💔';
   document.getElementById('modal-score').textContent = `Score: ${score}`;
   const btn = document.getElementById('btn-modal-primary');
   btn.textContent = won ? (currentLevelId < TOTAL_LEVELS ? 'NEXT LEVEL' : 'REPLAY') : 'RETRY';
@@ -317,134 +395,142 @@ function showResultModal(won, score, stars) {
 function resizeCanvas() {
   if (!canvasWrap || !engine) return;
   const rect = canvasWrap.getBoundingClientRect();
-  if (rect.width > 0 && rect.height > 0) {
-    renderer.resize(rect.width, rect.height, engine.rows, engine.cols);
-  }
+  if (rect.width > 0 && rect.height > 0) renderer.resize(rect.width, rect.height, engine.rows, engine.cols);
 }
-
 window.addEventListener('resize', resizeCanvas);
 
-// Pointer / Touch swipe controls
+// Canvas swipe & tap
 canvas.addEventListener('pointerdown', (e) => {
   if (!engine) return;
   sound.ensureContext();
   const cell = renderer.screenToCell(e.clientX, e.clientY);
-  if (!cell) return;
-  dragStart = { row: cell.row, col: cell.col, x: e.clientX, y: e.clientY, swiped: false };
+  if (cell) dragStart = { row: cell.row, col: cell.col, x: e.clientX, y: e.clientY, swiped: false };
 });
-
 canvas.addEventListener('pointermove', (e) => {
   if (!engine || !dragStart || dragStart.swiped) return;
   const dx = e.clientX - dragStart.x;
   const dy = e.clientY - dragStart.y;
-  const threshold = Math.max(18, renderer.cellSize * 0.35);
-  if (Math.hypot(dx, dy) >= threshold) {
+  if (Math.hypot(dx, dy) >= Math.max(18, renderer.cellSize * 0.35)) {
     dragStart.swiped = true;
-    let r2 = dragStart.row;
-    let c2 = dragStart.col;
+    let r2 = dragStart.row; let c2 = dragStart.col;
     if (Math.abs(dx) > Math.abs(dy)) c2 += dx > 0 ? 1 : -1;
     else r2 += dy > 0 ? 1 : -1;
     engine.handleSwipe(dragStart.row, dragStart.col, r2, c2);
   }
 });
-
 canvas.addEventListener('pointerup', () => {
-  if (engine && dragStart && !dragStart.swiped) {
-    engine.handleCellTap(dragStart.row, dragStart.col);
-    updateBoosterUI();
-  }
+  if (engine && dragStart && !dragStart.swiped) { engine.handleCellTap(dragStart.row, dragStart.col); updateBoosterUI(); }
   dragStart = null;
 });
-
 canvas.addEventListener('pointercancel', () => { dragStart = null; });
 
-// Navigation buttons
+// Navigation & buttons
+document.querySelectorAll('.nav-item').forEach((n) => {
+  n.addEventListener('click', () => { sound.click(); showScreen(n.dataset.tab); });
+});
 document.getElementById('btn-play').addEventListener('click', () => { sound.click(); startLevel(save.unlockedLevel); });
-document.getElementById('btn-levels').addEventListener('click', () => {
-  sound.click();
-  viewedWorldIdx = getWorldForLevel(save.unlockedLevel).index;
-  showScreen('map');
-});
-document.getElementById('btn-world-prev').addEventListener('click', () => {
-  sound.click();
-  viewedWorldIdx = Math.max(0, viewedWorldIdx - 1);
-  renderLevelMap();
-});
-document.getElementById('btn-world-next').addEventListener('click', () => {
-  sound.click();
-  viewedWorldIdx = Math.min(WORLDS.length - 1, viewedWorldIdx + 1);
-  renderLevelMap();
-});
-document.getElementById('btn-map-back').addEventListener('click', () => { sound.click(); showScreen('home'); });
-document.getElementById('btn-game-back').addEventListener('click', () => { sound.click(); showScreen('map'); });
-document.getElementById('btn-modal-map').addEventListener('click', () => {
-  sound.click();
-  document.getElementById('result-modal').classList.add('hidden');
-  showScreen('map');
-});
-
-// Shop wiring
-document.getElementById('btn-shop').addEventListener('click', () => {
-  sound.click();
-  updateHomeUI();
-  document.getElementById('shop-modal').classList.remove('hidden');
-});
-document.getElementById('btn-shop-close').addEventListener('click', () => {
-  sound.click();
-  document.getElementById('shop-modal').classList.add('hidden');
-});
-document.getElementById('btn-shop-ad').addEventListener('click', () => {
-  sound.booster();
-  save.coins += 50;
-  persistSave(save);
-  updateHomeUI();
-});
-const SHOP_PRICES = { hammer: { cost: 100, qty: 2 }, swap: { cost: 120, qty: 2 }, bomb: { cost: 150, qty: 1 }, lives: { cost: 80, qty: 0 } };
-document.querySelectorAll('[data-buy]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const key = btn.dataset.buy;
-    const item = SHOP_PRICES[key];
-    if (!item || save.coins < item.cost) { sound.invalid(); return; }
-    save.coins -= item.cost;
-    if (key === 'lives') save.lives = MAX_LIVES;
-    else save.boosters[key] = (save.boosters[key] || 0) + item.qty;
-    sound.booster();
-    persistSave(save);
-    updateHomeUI();
-    updateBoosterUI();
-  });
-});
+document.getElementById('btn-world-prev').addEventListener('click', () => { sound.click(); viewedWorldIdx = Math.max(0, viewedWorldIdx - 1); renderLevelMap(); });
+document.getElementById('btn-world-next').addEventListener('click', () => { sound.click(); viewedWorldIdx = Math.min(WORLDS.length - 1, viewedWorldIdx + 1); renderLevelMap(); });
+document.getElementById('btn-game-back').addEventListener('click', () => { sound.click(); showScreen('home'); });
+document.getElementById('btn-modal-map').addEventListener('click', () => { sound.click(); document.getElementById('result-modal').classList.add('hidden'); showScreen('map'); });
 
 // Daily reward
 document.getElementById('btn-daily').addEventListener('click', () => {
   if (!canClaimDaily(save)) return;
   sound.win();
-  save.coins += 100;
-  save.boosters.hammer += 1;
-  save.lives = MAX_LIVES;
+  save.coins += 100; save.boosters.hammer += 1; save.lives = MAX_LIVES;
   save.lastDailyClaim = new Date().toISOString();
-  persistSave(save);
-  confetti({ particleCount: 60, spread: 60, origin: { y: 0.5 } });
-  updateHomeUI();
+  persistSave(save); confetti({ particleCount: 60, spread: 60, origin: { y: 0.5 } }); updateHomeUI();
 });
 
+// New Year 2027 Event
+document.getElementById('btn-ny-event').addEventListener('click', () => {
+  if (save.nyEventClaimed) return;
+  save.nyEventClaimed = true; save.coins += 200;
+  save.boosters.striped += 1; save.boosters.wrapped += 1; save.boosters.bomb += 1;
+  persistSave(save); sound.win(); confetti({ particleCount: 100, spread: 80 }); updateHomeUI();
+});
+
+// Daily Spin Wheel
+const SPIN_PRIZES = [
+  { label: '+100 Coins 🪙', apply: () => { save.coins += 100; } },
+  { label: '+1 Hammer 🔨', apply: () => { save.boosters.hammer += 1; } },
+  { label: '+1 Free Swap 🔄', apply: () => { save.boosters.swap += 1; } },
+  { label: '+1 Striped ⚡', apply: () => { save.boosters.striped += 1; } },
+  { label: '+1 Wrapped 💥', apply: () => { save.boosters.wrapped += 1; } },
+  { label: '+1 Color Bomb 💣', apply: () => { save.boosters.bomb += 1; } }
+];
+document.getElementById('btn-spin').addEventListener('click', () => {
+  const today = new Date().toDateString();
+  if (save.lastSpinDate === today) {
+    document.getElementById('spin-result').textContent = 'Come back tomorrow for your next spin!';
+    sound.invalid(); return;
+  }
+  const idx = Math.floor(Math.random() * SPIN_PRIZES.length);
+  wheelDeg += 1440 + idx * 60 + 30;
+  document.getElementById('spin-wheel').style.transform = `rotate(${wheelDeg}deg)`;
+  save.lastSpinDate = today;
+  sound.click();
+  setTimeout(() => {
+    SPIN_PRIZES[idx].apply();
+    persistSave(save);
+    sound.win();
+    confetti({ particleCount: 70, spread: 70 });
+    document.getElementById('spin-result').textContent = `You won ${SPIN_PRIZES[idx].label}!`;
+    updateHomeUI();
+  }, 3250);
+});
+
+// Shop
+document.getElementById('btn-shop-ad').addEventListener('click', () => {
+  sound.booster(); save.coins += 50; persistSave(save); updateHomeUI();
+});
+const SHOP_PRICES = {
+  hammer: { cost: 100, qty: 2 }, swap: { cost: 120, qty: 2 },
+  striped: { cost: 130, qty: 2 }, wrapped: { cost: 140, qty: 2 },
+  bomb: { cost: 150, qty: 1 }, moves: { cost: 110, qty: 1 },
+  lives: { cost: 80, qty: 0 }
+};
+document.querySelectorAll('[data-buy]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.buy; const item = SHOP_PRICES[key];
+    if (!item || save.coins < item.cost) { sound.invalid(); return; }
+    save.coins -= item.cost;
+    if (key === 'lives') save.lives = MAX_LIVES;
+    else save.boosters[key] = (save.boosters[key] || 0) + item.qty;
+    sound.booster(); persistSave(save); updateHomeUI(); updateBoosterUI();
+  });
+});
+
+// Sound & Reset
 function toggleSound() {
   save.soundEnabled = !save.soundEnabled;
   sound.setEnabled(save.soundEnabled);
-  persistSave(save);
-  updateHomeUI();
+  persistSave(save); updateHomeUI();
 }
-document.getElementById('btn-home-sound').addEventListener('click', toggleSound);
 document.getElementById('btn-game-sound').addEventListener('click', toggleSound);
+document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
+document.getElementById('btn-reset-save').addEventListener('click', () => {
+  if (confirm('Reset all progress back to Level 1?')) {
+    localStorage.removeItem('sugar_crush_pro_save_v1');
+    location.reload();
+  }
+});
 
+// In-game 6 Boosters
 document.querySelectorAll('.booster-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    if (!engine) return;
+    if (!engine || engine.busy || engine.ended) return;
     const key = btn.dataset.booster;
-    if ((save.boosters[key] || 0) <= 0) return;
-    sound.click();
-    engine.setBooster(key);
-    updateBoosterUI();
+    if ((save.boosters[key] || 0) <= 0) { sound.invalid(); return; }
+    if (key === 'moves') {
+      save.boosters.moves--;
+      engine.movesLeft += 5;
+      engine.spawnPopup(Math.floor(engine.rows / 2), Math.floor(engine.cols / 2), '+5 MOVES!', '#ffe97d', 26);
+      sound.booster(); persistSave(save); engine.emitHud(); updateBoosterUI();
+      return;
+    }
+    sound.click(); engine.setBooster(key); updateBoosterUI();
   });
 });
 

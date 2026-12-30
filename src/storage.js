@@ -13,11 +13,16 @@ const defaultSave = () => ({
   boosters: {
     hammer: 3,
     swap: 2,
-    bomb: 1
+    striped: 2,
+    wrapped: 2,
+    bomb: 1,
+    moves: 2
   },
   soundEnabled: true,
   hapticsEnabled: true,
-  lastDailyClaim: null
+  lastDailyClaim: null,
+  lastSpinDate: null,
+  nyEventClaimed: false
 });
 
 export function loadSave() {

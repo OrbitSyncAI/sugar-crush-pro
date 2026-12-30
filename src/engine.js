@@ -243,6 +243,36 @@ export class Match3Engine {
       return;
     }
 
+    // Striped Brush booster: turn clicked candy into Horizontal Striped
+    if (this.activeBooster === 'striped') {
+      const candy = this.grid[row][col];
+      if (candy) {
+        const consumed = this.callbacks.onConsumeBooster?.('striped');
+        this.activeBooster = null;
+        if (!consumed) return;
+        sound.specialCreate();
+        candy.special = 'striped-h';
+        candy.scale = 1.35;
+        this.spawnParticles(row, col, '#ffe66d', 12);
+      }
+      return;
+    }
+
+    // Wrapped Bomb booster: turn clicked candy into Wrapped 3x3 Bomb
+    if (this.activeBooster === 'wrapped') {
+      const candy = this.grid[row][col];
+      if (candy) {
+        const consumed = this.callbacks.onConsumeBooster?.('wrapped');
+        this.activeBooster = null;
+        if (!consumed) return;
+        sound.specialCreate();
+        candy.special = 'wrapped';
+        candy.scale = 1.35;
+        this.spawnParticles(row, col, '#ff9de2', 12);
+      }
+      return;
+    }
+
     if (this.frosting[row][col] > 0 || !this.grid[row][col]) {
       this.selected = null;
       return;

@@ -3,6 +3,8 @@ class SoundEngine {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    this.bgmTimer = null;
+    this.bgmStep = 0;
   }
 
   ensureContext() {
@@ -15,11 +17,45 @@ class SoundEngine {
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+    this.startBgm();
     return this.ctx;
   }
 
   setEnabled(val) {
     this.enabled = Boolean(val);
+    if (!this.enabled) this.stopBgm();
+    else this.startBgm();
+  }
+
+  startBgm() {
+    if (this.bgmTimer || !this.enabled || !this.ctx) return;
+    // Cheerful, original Candy Kingdom marimba/synth loop (100% copyright-free)
+    const melody = [
+      523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+      523.25, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25, 523.25
+    ];
+    const bass = [
+      130.81, 130.81, 196.00, 196.00, 220.00, 220.00, 174.61, 196.00,
+      130.81, 130.81, 196.00, 196.00, 220.00, 174.61, 196.00, 130.81
+    ];
+    this.bgmTimer = setInterval(() => {
+      if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+      const idx = this.bgmStep % melody.length;
+      const n = melody[idx];
+      const b = bass[idx];
+      this.playTone(n, 0.22, 'sine', 0.032, n * 1.005);
+      if (idx % 2 === 0) {
+        this.playTone(b, 0.34, 'triangle', 0.028);
+      }
+      this.bgmStep++;
+    }, 340);
+  }
+
+  stopBgm() {
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
   }
 
   playTone(freq, duration = 0.12, type = 'sine', volume = 0.15, slideTo = null, delay = 0) {
