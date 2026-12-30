@@ -193,7 +193,6 @@ app.innerHTML = `
       <button class="booster-btn" data-booster="striped"><span class="b-icon">⚡</span><span>Stripe</span><span id="cnt-striped" class="booster-count">2</span></button>
       <button class="booster-btn" data-booster="wrapped"><span class="b-icon">💥</span><span>Wrap</span><span id="cnt-wrapped" class="booster-count">2</span></button>
       <button class="booster-btn" data-booster="bomb"><span class="b-icon">💣</span><span>Bomb</span><span id="cnt-bomb" class="booster-count">1</span></button>
-      <button class="booster-btn" data-booster="moves"><span class="b-icon">➕</span><span>+5</span><span id="cnt-moves" class="booster-count">2</span></button>
     </div>
   </section>
 
@@ -607,18 +606,24 @@ document.getElementById('btn-reset-save').addEventListener('click', () => {
   }
 });
 
-// In-game 6 Boosters
+// In-game Top 5 Boosters with first-attempt guide
+const POWER_GUIDES = {
+  hammer: 'Hammer: Tap any candy or frosting to smash it!',
+  swap: 'Free Swap: Swap any two adjacent candies freely!',
+  striped: 'Striped Brush: Tap a candy to turn it into a row blaster!',
+  wrapped: 'Wrapped Bomb: Tap a candy to turn it into a 3×3 bomb!',
+  bomb: 'Color Bomb: Tap a candy to turn it into a Color Bomb!'
+};
+save.seenGuides = save.seenGuides || {};
 document.querySelectorAll('.booster-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     if (!engine || engine.busy || engine.ended) return;
     const key = btn.dataset.booster;
     if ((save.boosters[key] || 0) <= 0) { sound.invalid(); return; }
-    if (key === 'moves') {
-      save.boosters.moves--;
-      engine.movesLeft += 5;
-      engine.spawnPopup(Math.floor(engine.rows / 2), Math.floor(engine.cols / 2), '+5 MOVES!', '#ffe97d', 26);
-      sound.booster(); persistSave(save); engine.emitHud(); updateBoosterUI();
-      return;
+    if (!save.seenGuides[key] && POWER_GUIDES[key]) {
+      save.seenGuides[key] = true;
+      persistSave(save);
+      engine.spawnPopup(Math.floor(engine.rows / 2), Math.floor(engine.cols / 2), POWER_GUIDES[key], '#ffe97d', 15);
     }
     sound.click(); engine.setBooster(key); updateBoosterUI();
   });
