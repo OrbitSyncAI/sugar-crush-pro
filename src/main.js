@@ -75,6 +75,16 @@ app.innerHTML = `
         <p>Celebrate the New Year! Claim a special festival bundle with coins & power-ups.</p>
         <button id="btn-ny-event" class="btn btn-gold" style="width:100%;">CLAIM FESTIVAL PACK (+200 🪙)</button>
       </div>
+      <div class="card-box">
+        <h3>🏆 Weekend Star Rush</h3>
+        <p>Collect stars across any of the 1,200 levels to win extra coins & glory!</p>
+        <button id="btn-star-rush" class="btn btn-secondary" style="width:100%;">CHECK STARS & CLAIM (+75 🪙)</button>
+      </div>
+      <div class="card-box">
+        <h3>⚡ Power Surge Drop</h3>
+        <p>Limited-time event bonus: grab a free Hammer + Striped starter combo!</p>
+        <button id="btn-surge-event" class="btn btn-primary" style="width:100%;padding:11px 20px;font-size:15px;">CLAIM POWER SURGE</button>
+      </div>
       <div class="card-box wheel-wrap">
         <h3 style="margin:0;">🎡 Daily Booster Spin</h3>
         <p style="margin:0;">Spin once every day to win Coins, Hammers, or Bombs!</p>
@@ -546,7 +556,30 @@ document.getElementById('btn-ny-event').addEventListener('click', () => {
   if (save.nyEventClaimed) return;
   save.nyEventClaimed = true; save.coins += 200;
   save.boosters.striped += 1; save.boosters.wrapped += 1; save.boosters.bomb += 1;
-  persistSave(save); sound.win(); confetti({ particleCount: 100, spread: 80 }); updateHomeUI();
+  persistSave(save); sound.win(); confetti({ particleCount: 100, spread: 80 });
+  showToast('🎉 Festival Pack Claimed! (+200 🪙)');
+  updateHomeUI(); updateBoosterUI();
+});
+
+// Weekend Star Rush Event
+document.getElementById('btn-star-rush').addEventListener('click', () => {
+  if (save.starRushClaimed) { showToast('Already claimed Star Rush!', true); sound.invalid(); return; }
+  if (totalStars() < 3) { showToast('Earn at least 3 ⭐ to claim!', true); sound.invalid(); return; }
+  save.starRushClaimed = true; save.coins += 75;
+  persistSave(save); sound.win(); confetti({ particleCount: 70, spread: 65 });
+  showToast('🏆 Star Rush Bonus! (+75 🪙)');
+  updateHomeUI();
+});
+
+// Power Surge Event
+document.getElementById('btn-surge-event').addEventListener('click', () => {
+  if (save.surgeClaimed) { showToast('Already claimed Power Surge!', true); sound.invalid(); return; }
+  save.surgeClaimed = true;
+  save.boosters.hammer = (save.boosters.hammer || 0) + 1;
+  save.boosters.striped = (save.boosters.striped || 0) + 1;
+  persistSave(save); sound.booster(); confetti({ particleCount: 70, spread: 65 });
+  showToast('⚡ Power Surge! (+1 Hammer, +1 Striped)');
+  updateHomeUI(); updateBoosterUI();
 });
 
 // Daily Spin Wheel
@@ -695,11 +728,26 @@ document.getElementById('btn-menu-sound').addEventListener('click', toggleSound)
 const INFO_PAGES = {
   about: {
     title: 'ℹ️ About Sugar Crush Pro',
-    body: `<p><strong>Sugar Crush Pro v1.0.0</strong> is an original Match-3 puzzle game featuring <strong>1,200 progressive levels</strong> across <strong>24 Worlds</strong>, Top 5 Power Boosters, Daily Spin Wheel, and seasonal Events.</p><p>Built with 100% original graphics, offline Web Audio music & sound effects, and full mobile responsiveness for Android & iOS.</p>`
+    body: `<p><strong>Sugar Crush Pro (v1.0.0)</strong> is a proudly made-in-India, 100% original Match-3 puzzle game created by <strong>Sohel</strong>.</p>
+    <p><strong>Creator Profile:</strong><br>
+    • <strong>Name:</strong> Sohel<br>
+    • <strong>Village / Area:</strong> Bathuwa Khas<br>
+    • <strong>District:</strong> Raebareli<br>
+    • <strong>State:</strong> Uttar Pradesh<br>
+    • <strong>PIN Code:</strong> 229001<br>
+    • <strong>Country:</strong> India 🇮🇳</p>
+    <p><strong>About the Game:</strong><br>
+    Designed for smooth, joyful play on Android, iOS, and Web, Sugar Crush Pro features <strong>1,200 progressive levels across 24 unique Worlds</strong>, Top 5 Power Boosters with first-attempt guides, a Daily Booster Spin Wheel, seasonal Festival Events, Coin Shop, eco-friendly soothing background music, and permanent offline progress saving.</p>
+    <p>Every star, coin, booster, and level you unlock stays safely stored on your device until you uninstall the app.</p>`
   },
   contact: {
     title: '📧 Contact & Support',
-    body: `<p>Have feedback, suggestions, or found a bug? Reach out to our official creator channels:</p><p>• <strong>YouTube:</strong> @msohelkhan001<br>• <strong>Instagram:</strong> @msohelkhan001<br>• <strong>Facebook:</strong> Official Sugar Crush Pro Page</p>`
+    body: `<p>We love hearing from players! For support, business inquiries, feedback, or bug reports, contact us directly:</p>
+    <p>• <strong>Creator:</strong> Sohel<br>
+    • <strong>Mobile / WhatsApp:</strong> <a href="tel:9026053036" style="color:#ffe97d;">+91 9026053036</a><br>
+    • <strong>Email:</strong> <a href="mailto:sk9026053036@gmail.com" style="color:#ffe97d;">sk9026053036@gmail.com</a><br>
+    • <strong>Address:</strong> Bathuwa Khas, District Raebareli, Uttar Pradesh – 229001, India</p>
+    <p>• <strong>YouTube:</strong> @msohelkhan001<br>• <strong>Instagram:</strong> @msohelkhan001<br>• <strong>Facebook:</strong> Official Sugar Crush Pro Page</p>`
   },
   privacy: {
     title: '🔒 Privacy Policy',
