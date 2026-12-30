@@ -108,23 +108,23 @@ app.innerHTML = `
         <p>Use coins earned from levels & events to stock up on powers.</p>
         <div class="shop-list">
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">🔨</span><div><div class="shop-item-title">Hammer x2</div><div class="shop-item-sub">Smash any candy or frosting</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">🔨</span><div><div class="shop-item-title">Hammer x2 <small style="color:#ffe97d;">(Owned: <span id="own-hammer">3</span>)</small></div><div class="shop-item-sub">Smash any candy or frosting</div></div></div>
             <button class="btn btn-gold" data-buy="hammer" style="padding:7px 13px;font-size:13px;">100 🪙</button>
           </div>
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">🔄</span><div><div class="shop-item-title">Free Swap x2</div><div class="shop-item-sub">Swap any two candies freely</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">🔄</span><div><div class="shop-item-title">Free Swap x2 <small style="color:#ffe97d;">(Owned: <span id="own-swap">2</span>)</small></div><div class="shop-item-sub">Swap any two candies freely</div></div></div>
             <button class="btn btn-gold" data-buy="swap" style="padding:7px 13px;font-size:13px;">120 🪙</button>
           </div>
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">⚡</span><div><div class="shop-item-title">Striped Brush x2</div><div class="shop-item-sub">Turn candy into row blaster</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">⚡</span><div><div class="shop-item-title">Striped Brush x2 <small style="color:#ffe97d;">(Owned: <span id="own-striped">2</span>)</small></div><div class="shop-item-sub">Turn candy into row blaster</div></div></div>
             <button class="btn btn-gold" data-buy="striped" style="padding:7px 13px;font-size:13px;">130 🪙</button>
           </div>
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">💥</span><div><div class="shop-item-title">Wrapped Bomb x2</div><div class="shop-item-sub">Turn candy into 3×3 bomb</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">💥</span><div><div class="shop-item-title">Wrapped Bomb x2 <small style="color:#ffe97d;">(Owned: <span id="own-wrapped">2</span>)</small></div><div class="shop-item-sub">Turn candy into 3×3 bomb</div></div></div>
             <button class="btn btn-gold" data-buy="wrapped" style="padding:7px 13px;font-size:13px;">140 🪙</button>
           </div>
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">💣</span><div><div class="shop-item-title">Color Bomb x1</div><div class="shop-item-sub">Clears all of one color</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">💣</span><div><div class="shop-item-title">Color Bomb x1 <small style="color:#ffe97d;">(Owned: <span id="own-bomb">1</span>)</small></div><div class="shop-item-sub">Clears all of one color</div></div></div>
             <button class="btn btn-gold" data-buy="bomb" style="padding:7px 13px;font-size:13px;">150 🪙</button>
           </div>
           <div class="shop-item">
@@ -379,9 +379,12 @@ function renderLevelMap() {
 }
 
 function updateBoosterUI() {
-  for (const key of ['hammer', 'swap', 'striped', 'wrapped', 'bomb', 'moves']) {
+  for (const key of ['hammer', 'swap', 'striped', 'wrapped', 'bomb']) {
+    const val = String(save.boosters[key] || 0);
     const cnt = document.getElementById(`cnt-${key}`);
-    if (cnt) cnt.textContent = String(save.boosters[key] || 0);
+    if (cnt) cnt.textContent = val;
+    const own = document.getElementById(`own-${key}`);
+    if (own) own.textContent = val;
     const el = document.querySelector(`.booster-btn[data-booster="${key}"]`);
     el?.classList.toggle('active', engine?.activeBooster === key);
   }
