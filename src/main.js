@@ -131,31 +131,27 @@ app.innerHTML = `
         <p>Use coins earned from levels & events to stock up on powers.</p>
         <div class="shop-list">
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">🔨</span><div><div class="shop-item-title">Hammer x2 <small style="color:#ffe97d;">(Owned: <span id="own-hammer">3</span>)</small></div><div class="shop-item-sub">Smash any candy or frosting</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">🔨</span><div><div class="shop-item-title">Hammer x2 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-hammer">3</span></span></div><div class="shop-item-sub">Smash any candy or frosting</div></div></div>
             <button class="btn btn-gold" data-buy="hammer" style="padding:7px 13px;font-size:13px;">100 🪙</button>
           </div>
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">🔄</span><div><div class="shop-item-title">Free Swap x2 <small style="color:#ffe97d;">(Owned: <span id="own-swap">2</span>)</small></div><div class="shop-item-sub">Swap any two candies freely</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">🔄</span><div><div class="shop-item-title">Free Swap x2 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-swap">2</span></span></div><div class="shop-item-sub">Swap any two candies freely</div></div></div>
             <button class="btn btn-gold" data-buy="swap" style="padding:7px 13px;font-size:13px;">120 🪙</button>
           </div>
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">⚡</span><div><div class="shop-item-title">Striped Brush x2 <small style="color:#ffe97d;">(Owned: <span id="own-striped">2</span>)</small></div><div class="shop-item-sub">Turn candy into row blaster</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">⚡</span><div><div class="shop-item-title">Striped Brush x2 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-striped">2</span></span></div><div class="shop-item-sub">Turn candy into row blaster</div></div></div>
             <button class="btn btn-gold" data-buy="striped" style="padding:7px 13px;font-size:13px;">130 🪙</button>
           </div>
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">💥</span><div><div class="shop-item-title">Wrapped Bomb x2 <small style="color:#ffe97d;">(Owned: <span id="own-wrapped">2</span>)</small></div><div class="shop-item-sub">Turn candy into 3×3 bomb</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">💥</span><div><div class="shop-item-title">Wrapped Bomb x2 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-wrapped">2</span></span></div><div class="shop-item-sub">Turn candy into 3×3 bomb</div></div></div>
             <button class="btn btn-gold" data-buy="wrapped" style="padding:7px 13px;font-size:13px;">140 🪙</button>
           </div>
           <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">💣</span><div><div class="shop-item-title">Color Bomb x1 <small style="color:#ffe97d;">(Owned: <span id="own-bomb">1</span>)</small></div><div class="shop-item-sub">Clears all of one color</div></div></div>
+            <div class="shop-item-left"><span style="font-size:22px;">💣</span><div><div class="shop-item-title">Color Bomb x1 <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,224,85,0.22);color:#ffe97d;border:1px solid rgba(255,224,85,0.5);">Owned: <span id="own-bomb">1</span></span></div><div class="shop-item-sub">Clears all of one color</div></div></div>
             <button class="btn btn-gold" data-buy="bomb" style="padding:7px 13px;font-size:13px;">150 🪙</button>
           </div>
-          <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">➕</span><div><div class="shop-item-title">+5 Moves x1</div><div class="shop-item-sub">Add 5 extra moves mid-game</div></div></div>
-            <button class="btn btn-gold" data-buy="moves" style="padding:7px 13px;font-size:13px;">110 🪙</button>
-          </div>
-          <div class="shop-item">
-            <div class="shop-item-left"><span style="font-size:22px;">❤️</span><div><div class="shop-item-title">Full Lives</div><div class="shop-item-sub">Refill all ${MAX_LIVES} lives</div></div></div>
+          <div id="shop-lives-row" class="shop-item hidden">
+            <div class="shop-item-left"><span style="font-size:22px;">❤️</span><div><div class="shop-item-title">Full Lives</div><div class="shop-item-sub">Refill all ${MAX_LIVES} lives instantly</div></div></div>
             <button class="btn btn-gold" data-buy="lives" style="padding:7px 13px;font-size:13px;">80 🪙</button>
           </div>
         </div>
@@ -366,10 +362,24 @@ function updateHomeUI() {
 
   const nyBtn = document.getElementById('btn-ny-event');
   if (save.nyEventClaimed) {
-    nyBtn.textContent = '✅ FESTIVAL PACK CLAIMED';
+    nyBtn.textContent = 'CLAIMED';
     nyBtn.disabled = true;
-    nyBtn.style.opacity = '0.6';
+    nyBtn.style.opacity = '0.55';
   }
+  const starBtn = document.getElementById('btn-star-rush');
+  if (save.starRushClaimed && starBtn) {
+    starBtn.textContent = 'CLAIMED';
+    starBtn.disabled = true;
+    starBtn.style.opacity = '0.55';
+  }
+  const surgeBtn = document.getElementById('btn-surge-event');
+  if (save.surgeClaimed && surgeBtn) {
+    surgeBtn.textContent = 'CLAIMED';
+    surgeBtn.disabled = true;
+    surgeBtn.style.opacity = '0.55';
+  }
+  const livesRow = document.getElementById('shop-lives-row');
+  if (livesRow) livesRow.classList.toggle('hidden', lives > 0);
 
   const icon = save.soundEnabled ? '🔊' : '🔇';
   document.getElementById('btn-game-sound').textContent = icon;
