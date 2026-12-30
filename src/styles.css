@@ -415,3 +415,77 @@ html, body, #app {
   flex-direction: column;
   gap: 10px;
 }
+
+.home-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  margin-bottom: -8px;
+}
+
+.world-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(38, 11, 70, 0.85);
+  border-bottom: 1.5px solid rgba(255,255,255,0.12);
+}
+
+.world-info {
+  text-align: center;
+}
+
+.world-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffe97d;
+}
+
+.world-range {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.level-node.boss {
+  border-color: #ffe97d;
+  box-shadow: 0 5px 0 #7a3e00, 0 0 14px rgba(255, 224, 102, 0.55);
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.shop-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,255,255,0.2);
+}
+
+.shop-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.shop-item-title {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.shop-item-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+

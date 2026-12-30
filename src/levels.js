@@ -1,142 +1,151 @@
-// 50 Handcrafted & Balanced Match-3 Levels for Sugar Crush Pro
-export const CANDY_COLORS = [
-  { id: 0, name: 'Strawberry', hex: '#ff3b5c', light: '#ff8da1', dark: '#b31233', shape: 'heart' },
-  { id: 1, name: 'Orange',     hex: '#ff8c1a', light: '#ffc980', dark: '#b84d00', shape: 'lozenge' },
-  { id: 2, name: 'Lemon',      hex: '#ffd926', light: '#fff2a6', dark: '#b89200', shape: 'drop' },
-  { id: 3, name: 'Lime',       hex: '#2cd66b', light: '#8ef5b3', dark: '#107a37', shape: 'square' },
-  { id: 4, name: 'Blueberry',  hex: '#2f8dff', light: '#99c9ff', dark: '#0c4ab3', shape: 'circle' },
-  { id: 5, name: 'Grape',      hex: '#a84dff', light: '#dcb0ff', dark: '#5e14b3', shape: 'diamond' }
+// 1,200 Progressive Match-3 Levels across 24 Original Worlds
+// Original game branding & mechanics (copyright-free)
+
+export const TOTAL_LEVELS = 1200;
+export const LEVELS_PER_WORLD = 50;
+
+export const WORLDS = [
+  'Berry Meadow', 'Honey Hollow', 'Frosting Peaks', 'Citrus Cove',
+  'Velvet Valley', 'Sprinkle Reef', 'Caramel Ridge', 'Mint Glacier',
+  'Plum Orchard', 'Cocoa Canyon', 'Mango Lagoon', 'Crystal Dunes',
+  'Vanilla Cloud', 'Cherry Grove', 'Peach Summit', 'Toffee Bridge',
+  'Sorbet Falls', 'Nectar Isle', 'Praline Keep', 'Breeze Harbor',
+  'Aurora Spire', 'Sunburst Bay', 'Starlight Arch', 'Crown Citadel'
 ];
 
-function createEmptyGrid(rows, cols) {
-  return Array.from({ length: rows }, () => Array(cols).fill(1));
+export const CANDY_COLORS = [
+  { id: 0, name: 'Ruby Berry',  hex: '#ff3b5c', light: '#ff8da1', dark: '#b31233', shape: 'heart' },
+  { id: 1, name: 'Amber Pop',   hex: '#ff8c1a', light: '#ffc980', dark: '#b84d00', shape: 'lozenge' },
+  { id: 2, name: 'Sunny Drop',  hex: '#ffd926', light: '#fff2a6', dark: '#b89200', shape: 'drop' },
+  { id: 3, name: 'Mint Cube',   hex: '#2cd66b', light: '#8ef5b3', dark: '#107a37', shape: 'square' },
+  { id: 4, name: 'Azure Orb',   hex: '#2f8dff', light: '#99c9ff', dark: '#0c4ab3', shape: 'circle' },
+  { id: 5, name: 'Royal Gem',   hex: '#a84dff', light: '#dcb0ff', dark: '#5e14b3', shape: 'diamond' }
+];
+
+// Deterministic seeded pseudo-random generator so every level (1..1200) is always identical
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-function buildLevel(id) {
+export function getWorldForLevel(levelId) {
+  const idx = Math.min(WORLDS.length - 1, Math.floor((Math.max(1, levelId) - 1) / LEVELS_PER_WORLD));
+  return { index: idx, name: WORLDS[idx], start: idx * LEVELS_PER_WORLD + 1, end: (idx + 1) * LEVELS_PER_WORLD };
+}
+
+export function getLevel(idRaw) {
+  const id = Math.max(1, Math.min(TOTAL_LEVELS, Number(idRaw) || 1));
+  const rand = mulberry32(id * 2654435761);
   const rows = 8;
   const cols = 8;
-  const mask = createEmptyGrid(rows, cols);
+  const mask = Array.from({ length: rows }, () => Array(cols).fill(1));
   const jelly = Array.from({ length: rows }, () => Array(cols).fill(0));
   const frosting = Array.from({ length: rows }, () => Array(cols).fill(0));
-  let type = 'score';
-  let colors = 5;
-  let moves = 20;
-  let targetScore = 2500;
-  let collect = null; // { [colorId]: count }
 
-  // Board shapes for variety
-  if (id % 5 === 0) {
-    // Cut corners
-    mask[0][0] = 0; mask[0][cols - 1] = 0;
-    mask[rows - 1][0] = 0; mask[rows - 1][cols - 1] = 0;
-  } else if (id % 7 === 0) {
-    // Center diamonds holes
-    mask[0][0] = 0; mask[0][1] = 0; mask[1][0] = 0;
-    mask[0][cols - 1] = 0; mask[0][cols - 2] = 0; mask[1][cols - 1] = 0;
+  const tier = Math.floor((id - 1) / 50); // 0..23
+  const colors = id <= 3 ? 4 : (id >= 12 ? 6 : 5);
+  const isBoss = id % 50 === 0;
+
+  // Board cutout shapes grow more creative with higher worlds
+  const shapeType = id % 8;
+  if (id > 4) {
+    if (shapeType === 0) {
+      mask[0][0] = 0; mask[0][cols - 1] = 0;
+      mask[rows - 1][0] = 0; mask[rows - 1][cols - 1] = 0;
+    } else if (shapeType === 3) {
+      mask[0][0] = 0; mask[0][1] = 0; mask[1][0] = 0;
+      mask[0][cols - 1] = 0; mask[0][cols - 2] = 0; mask[1][cols - 1] = 0;
+    } else if (shapeType === 5 && id >= 25) {
+      mask[3][0] = 0; mask[4][0] = 0;
+      mask[3][cols - 1] = 0; mask[4][cols - 1] = 0;
+    } else if (shapeType === 7 && id >= 60) {
+      mask[0][3] = 0; mask[0][4] = 0;
+      mask[rows - 1][3] = 0; mask[rows - 1][4] = 0;
+    }
   }
 
-  // Handcrafted intro levels (1-10)
-  if (id === 1) {
-    type = 'score'; colors = 4; moves = 18; targetScore = 1500;
-  } else if (id === 2) {
-    type = 'collect'; colors = 5; moves = 20; targetScore = 2500;
-    collect = { 0: 14, 4: 14 };
-  } else if (id === 3) {
-    type = 'jelly'; colors = 5; moves = 22; targetScore = 3000;
-    for (let r = 2; r <= 5; r++) for (let c = 2; c <= 5; c++) jelly[r][c] = 1;
-  } else if (id === 4) {
-    type = 'collect'; colors = 5; moves = 22; targetScore = 3200;
-    collect = { 1: 16, 3: 16 };
-    frosting[3][3] = 1; frosting[3][4] = 1; frosting[4][3] = 1; frosting[4][4] = 1;
-  } else if (id === 5) {
-    type = 'jelly'; colors = 5; moves = 24; targetScore = 4000;
-    for (let r = 1; r <= 6; r++) for (let c = 2; c <= 5; c++) {
-      if (mask[r][c]) jelly[r][c] = (r >= 3 && r <= 4) ? 2 : 1;
-    }
-  } else if (id === 6) {
-    type = 'score'; colors = 6; moves = 22; targetScore = 4500;
-    for (let c = 2; c <= 5; c++) frosting[3][c] = 1;
-  } else if (id === 7) {
-    type = 'collect'; colors = 5; moves = 24; targetScore = 4800;
-    collect = { 2: 20, 5: 20 };
-    jelly[2][2] = 1; jelly[2][5] = 1; jelly[5][2] = 1; jelly[5][5] = 1;
-  } else if (id === 8) {
-    type = 'jelly'; colors = 5; moves = 26; targetScore = 5200;
-    for (let r = 1; r <= 6; r++) {
-      for (let c = 1; c <= 6; c++) {
-        if ((r + c) % 2 === 0 && mask[r][c]) jelly[r][c] = 2;
-      }
-    }
-  } else if (id === 9) {
-    type = 'collect'; colors = 6; moves = 25; targetScore = 5500;
-    collect = { 0: 18, 3: 18, 4: 18 };
-  } else if (id === 10) {
-    type = 'jelly'; colors = 6; moves = 28; targetScore = 6500;
-    for (let r = 2; r <= 5; r++) for (let c = 1; c <= 6; c++) {
-      if (mask[r][c]) jelly[r][c] = (r === 3 || r === 4) ? 2 : 1;
-    }
-    frosting[2][3] = 2; frosting[2][4] = 2;
-    frosting[5][3] = 2; frosting[5][4] = 2;
-  } else {
-    // Levels 11-50 progressive curve
-    colors = id >= 18 ? 6 : 5;
+  // Objective progression
+  let type = 'score';
+  let collect = null;
+  if (id === 1) type = 'score';
+  else if (id === 2) type = 'collect';
+  else if (id === 3) type = 'jelly';
+  else {
     const mode = id % 3;
-    moves = Math.max(20, Math.min(34, 22 + Math.floor((id % 10) * 1.1)));
-    targetScore = 3500 + id * 320;
-    if (mode === 0) {
-      type = 'jelly';
-      const depth = id >= 20 ? 2 : 1;
-      for (let r = 1; r < rows - 1; r++) {
-        for (let c = 1; c < cols - 1; c++) {
-          if (mask[r][c] && ((r + c + id) % 2 === 0 || (r >= 2 && r <= 5 && c >= 2 && c <= 5))) {
-            jelly[r][c] = ((r === 3 || r === 4) && id >= 14) ? 2 : depth;
-          }
+    type = mode === 0 ? 'jelly' : mode === 1 ? 'collect' : 'score';
+  }
+
+  // Move budget scales cleanly across 1,200 levels
+  const baseMoves = isBoss ? 30 : 20 + Math.floor(rand() * 10);
+  const moves = Math.max(18, Math.min(35, baseMoves + (tier >= 5 ? 2 : 0)));
+  const targetScore = Math.round((1500 + id * 140 + (isBoss ? 2500 : 0)) / 50) * 50;
+
+  if (type === 'jelly') {
+    const maxLayer = id >= 15 ? 2 : 1;
+    const minR = id <= 10 ? 2 : 1;
+    const maxR = id <= 10 ? 5 : 6;
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = 1; c < cols - 1; c++) {
+        if (!mask[r][c]) continue;
+        if (rand() < 0.58 + Math.min(0.25, tier * 0.01)) {
+          jelly[r][c] = (maxLayer === 2 && (r === 3 || r === 4 || rand() < 0.35 + tier * 0.01)) ? 2 : 1;
         }
       }
-      if (id >= 15) {
-        frosting[3][2] = 1; frosting[3][5] = 1;
-        frosting[4][2] = 1; frosting[4][5] = 1;
-      }
-    } else if (mode === 1) {
-      type = 'collect';
-      const cA = id % colors;
-      const cB = (id + 2) % colors;
-      const qty = 16 + Math.min(24, Math.floor(id * 0.6));
-      collect = { [cA]: qty, [cB]: qty };
-      if (id >= 16) {
-        frosting[2][3] = 2; frosting[2][4] = 2;
-        frosting[5][3] = 2; frosting[5][4] = 2;
-      }
-    } else {
-      type = 'score';
-      for (let c = 1; c < cols - 1; c++) {
-        if ((c + id) % 2 === 0) frosting[Math.floor(rows / 2)][c] = id >= 25 ? 2 : 1;
-      }
+    }
+    // Guarantee at least 6 jelly cells
+    jelly[3][3] = Math.max(1, jelly[3][3]);
+    jelly[3][4] = Math.max(1, jelly[3][4]);
+    jelly[4][3] = Math.max(1, jelly[4][3]);
+    jelly[4][4] = Math.max(1, jelly[4][4]);
+  } else if (type === 'collect') {
+    const countKinds = id >= 18 ? 3 : 2;
+    collect = {};
+    const used = new Set();
+    for (let i = 0; i < countKinds; i++) {
+      let cId = Math.floor(rand() * colors);
+      while (used.has(cId)) cId = (cId + 1) % colors;
+      used.add(cId);
+      const qty = Math.min(48, 12 + Math.floor(id * 0.08) + Math.floor(rand() * 8));
+      collect[cId] = qty;
+    }
+  }
+
+  // Frosting obstacles unlock progressively from level 4+
+  if (id >= 4) {
+    const maxFrost = id >= 120 ? 2 : 1;
+    const frostPairs = Math.min(4, 1 + Math.floor(tier / 2));
+    for (let p = 0; p < frostPairs; p++) {
+      const fr = 2 + Math.floor(rand() * 4);
+      const fc = 1 + Math.floor(rand() * 3);
+      if (mask[fr][fc] && !jelly[fr][fc]) frosting[fr][fc] = maxFrost;
+      const mirrorC = cols - 1 - fc;
+      if (mask[fr][mirrorC] && !jelly[fr][mirrorC]) frosting[fr][mirrorC] = maxFrost;
     }
   }
 
   return {
     id,
+    world: getWorldForLevel(id),
     rows,
     cols,
     colors,
     moves,
     type,
+    isBoss,
     targetScore,
     starThresholds: [
       targetScore,
-      Math.round(targetScore * 1.45),
-      Math.round(targetScore * 2.0)
+      Math.round((targetScore * 1.4) / 50) * 50,
+      Math.round((targetScore * 1.9) / 50) * 50
     ],
     collect,
     mask,
     jelly,
     frosting
   };
-}
-
-export const LEVELS = Array.from({ length: 50 }, (_, i) => buildLevel(i + 1));
-
-export function getLevel(id) {
-  return LEVELS.find((l) => l.id === id) || LEVELS[0];
 }

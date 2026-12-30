@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#ff7fd4"/>
+      <stop offset="50%" stop-color="#7c22b8"/>
+      <stop offset="100%" stop-color="#2c084f"/>
+    </radialGradient>
+    <radialGradient id="gem" cx="32%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#fff099"/>
+      <stop offset="45%" stop-color="#ff991a"/>
+      <stop offset="100%" stop-color="#c9184a"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff8d1"/>
+      <stop offset="100%" stop-color="#ffbe26"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="url(#rim)" stroke-width="14"/>
+  <!-- Outer star burst -->
+  <g fill="#ffe66d" opacity="0.28">
+    <circle cx="110" cy="115" r="18"/>
+    <circle cx="405" cy="128" r="14"/>
+    <circle cx="95" cy="390" r="12"/>
+    <circle cx="410" cy="392" r="20"/>
+  </g>
+  <!-- Glossy original diamond gem -->
+  <path d="M256 84 L404 232 L256 424 L108 232 Z" fill="url(#gem)" stroke="#ffffff" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M256 110 L372 228 L256 382 L140 228 Z" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="8"/>
+  <!-- Glossy top highlight -->
+  <ellipse cx="210" cy="196" rx="44" ry="20" transform="rotate(-32 210 196)" fill="rgba(255,255,255,0.72)"/>
+  <!-- Sparkle -->
+  <path d="M352 132 L362 158 L388 168 L362 178 L352 204 L342 178 L316 168 L342 158 Z" fill="#fff"/>
+</svg>

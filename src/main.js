@@ -1,6 +1,6 @@
 import './styles.css';
 import confetti from 'canvas-confetti';
-import { LEVELS, CANDY_COLORS, getLevel } from './levels.js';
+import { TOTAL_LEVELS, LEVELS_PER_WORLD, WORLDS, CANDY_COLORS, getLevel, getWorldForLevel } from './levels.js';
 import { Match3Engine } from './engine.js';
 import { CandyRenderer } from './renderer.js';
 import { sound } from './audio.js';
@@ -9,21 +9,27 @@ import { loadSave, persistSave, refreshLives, formatTimeMs, canClaimDaily, MAX_L
 const save = loadSave();
 sound.setEnabled(save.soundEnabled);
 
+let viewedWorldIdx = getWorldForLevel(save.unlockedLevel).index;
+
 const app = document.getElementById('app');
 app.innerHTML = `
   <!-- HOME SCREEN -->
   <section id="home-screen" class="screen home-screen">
+    <img src="./icon.svg" alt="Sugar Crush Pro Icon" class="home-icon" />
     <div class="logo-badge">
       <h1 class="logo-title">Sugar Crush</h1>
-      <p class="logo-sub">PRO SAGA</p>
+      <p class="logo-sub">PRO SAGA • ${TOTAL_LEVELS} LEVELS</p>
     </div>
     <div class="status-pills">
       <div class="pill">❤️ <span id="home-lives">5</span>/<span id="home-max-lives">${MAX_LIVES}</span> <small id="home-life-timer"></small></div>
       <div class="pill">🪙 <span id="home-coins">250</span></div>
       <div class="pill">⭐ <span id="home-stars">0</span></div>
     </div>
-    <button id="btn-play" class="btn btn-primary">PLAY</button>
-    <button id="btn-levels" class="btn btn-secondary">LEVEL MAP (50)</button>
+    <button id="btn-play" class="btn btn-primary">PLAY LEVEL <span id="play-level-num">1</span></button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button id="btn-levels" class="btn btn-secondary">🌍 WORLDS (${TOTAL_LEVELS})</button>
+      <button id="btn-shop" class="btn btn-gold">🛒 SHOP</button>
+    </div>
     <button id="btn-daily" class="btn btn-gold hidden">🎁 CLAIM DAILY REWARD</button>
     <button id="btn-home-sound" class="btn btn-icon" title="Toggle Sound">🔊</button>
   </section>
@@ -32,8 +38,16 @@ app.innerHTML = `
   <section id="map-screen" class="screen hidden">
     <div class="topbar">
       <button id="btn-map-back" class="btn btn-icon">⬅️</button>
-      <div class="topbar-title">Select Level</div>
+      <div class="topbar-title">Worlds & Levels</div>
       <div class="pill" style="padding:5px 10px;font-size:13px;">❤️ <span id="map-lives">5</span></div>
+    </div>
+    <div class="world-bar">
+      <button id="btn-world-prev" class="btn btn-icon">◀</button>
+      <div class="world-info">
+        <div id="world-name" class="world-name">World 1: Berry Meadow</div>
+        <div id="world-range" class="world-range">Levels 1 – 50</div>
+      </div>
+      <button id="btn-world-next" class="btn btn-icon">▶</button>
     </div>
     <div class="level-grid-wrap">
       <div id="level-grid" class="level-grid"></div>
@@ -84,6 +98,36 @@ app.innerHTML = `
     </div>
   </section>
 
+  <!-- SHOP MODAL -->
+  <div id="shop-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">Candy Shop</h2>
+      <div class="pill" style="margin:0 auto 10px;">🪙 <span id="shop-coins">250</span> Coins</div>
+      <div class="shop-list">
+        <div class="shop-item">
+          <div class="shop-item-left"><span style="font-size:24px;">🔨</span><div><div class="shop-item-title">Hammer x2</div><div class="shop-item-sub">Smash any candy or frosting</div></div></div>
+          <button class="btn btn-gold" data-buy="hammer" style="padding:8px 14px;font-size:13px;">100 🪙</button>
+        </div>
+        <div class="shop-item">
+          <div class="shop-item-left"><span style="font-size:24px;">🔄</span><div><div class="shop-item-title">Free Swap x2</div><div class="shop-item-sub">Swap any two candies</div></div></div>
+          <button class="btn btn-gold" data-buy="swap" style="padding:8px 14px;font-size:13px;">120 🪙</button>
+        </div>
+        <div class="shop-item">
+          <div class="shop-item-left"><span style="font-size:24px;">💣</span><div><div class="shop-item-title">Color Bomb x1</div><div class="shop-item-sub">Turn a candy into Color Bomb</div></div></div>
+          <button class="btn btn-gold" data-buy="bomb" style="padding:8px 14px;font-size:13px;">150 🪙</button>
+        </div>
+        <div class="shop-item">
+          <div class="shop-item-left"><span style="font-size:24px;">❤️</span><div><div class="shop-item-title">Full Lives</div><div class="shop-item-sub">Refill all ${MAX_LIVES} lives instantly</div></div></div>
+          <button class="btn btn-gold" data-buy="lives" style="padding:8px 14px;font-size:13px;">80 🪙</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-shop-ad" class="btn btn-secondary">🎬 FREE +50 COINS</button>
+        <button id="btn-shop-close" class="btn btn-primary" style="padding:11px 24px;font-size:16px;">DONE</button>
+      </div>
+    </div>
+  </div>
+
   <!-- RESULT MODAL -->
   <div id="result-modal" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -110,7 +154,6 @@ const renderer = new CandyRenderer(canvas);
 
 let engine = null;
 let currentLevelId = 1;
-let rafId = null;
 let lastFrame = performance.now();
 let dragStart = null;
 
@@ -131,7 +174,9 @@ function updateHomeUI() {
   document.getElementById('map-lives').textContent = String(lives);
   document.getElementById('home-life-timer').textContent = nextLifeInMs > 0 ? `(${formatTimeMs(nextLifeInMs)})` : '';
   document.getElementById('home-coins').textContent = String(save.coins);
+  document.getElementById('shop-coins').textContent = String(save.coins);
   document.getElementById('home-stars').textContent = String(totalStars());
+  document.getElementById('play-level-num').textContent = String(save.unlockedLevel);
   document.getElementById('btn-daily').classList.toggle('hidden', !canClaimDaily(save));
   const icon = save.soundEnabled ? '🔊' : '🔇';
   document.getElementById('btn-home-sound').textContent = icon;
@@ -140,21 +185,27 @@ function updateHomeUI() {
 
 function renderLevelMap() {
   updateHomeUI();
+  const start = viewedWorldIdx * LEVELS_PER_WORLD + 1;
+  const end = Math.min(TOTAL_LEVELS, start + LEVELS_PER_WORLD - 1);
+  document.getElementById('world-name').textContent = `World ${viewedWorldIdx + 1}: ${WORLDS[viewedWorldIdx]}`;
+  document.getElementById('world-range').textContent = `Levels ${start} – ${end}`;
+
   const grid = document.getElementById('level-grid');
   grid.innerHTML = '';
-  for (const lvl of LEVELS) {
-    const unlocked = lvl.id <= save.unlockedLevel;
-    const isCurrent = lvl.id === save.unlockedLevel;
-    const stars = save.stars[lvl.id] || 0;
+  for (let id = start; id <= end; id++) {
+    const unlocked = id <= save.unlockedLevel;
+    const isCurrent = id === save.unlockedLevel;
+    const isBoss = id % 50 === 0;
+    const stars = save.stars[id] || 0;
     const btn = document.createElement('button');
-    btn.className = `level-node ${isCurrent ? 'current' : ''} ${!unlocked ? 'locked' : ''}`;
+    btn.className = `level-node ${isCurrent ? 'current' : ''} ${!unlocked ? 'locked' : ''} ${isBoss ? 'boss' : ''}`;
     btn.innerHTML = unlocked
-      ? `<span>${lvl.id}</span><span class="node-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`
-      : `<span>🔒</span><span class="node-stars">${lvl.id}</span>`;
+      ? `<span>${isBoss ? '👑 ' : ''}${id}</span><span class="node-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`
+      : `<span>${isBoss ? '👑' : '🔒'}</span><span class="node-stars">${id}</span>`;
     if (unlocked) {
       btn.addEventListener('click', () => {
         sound.click();
-        startLevel(lvl.id);
+        startLevel(id);
       });
     }
     grid.appendChild(btn);
@@ -172,7 +223,7 @@ function updateBoosterUI() {
 function startLevel(id) {
   const { lives } = refreshLives(save);
   if (lives <= 0) {
-    alert('Out of lives! Wait for recharge or claim daily reward.');
+    alert('Out of lives! Refill in Shop or wait for recharge.');
     return;
   }
   currentLevelId = id;
@@ -225,10 +276,10 @@ function startLevel(id) {
       const prev = save.stars[id] || 0;
       if (stars > prev) save.stars[id] = stars;
       if (score > (save.highScores[id] || 0)) save.highScores[id] = score;
-      if (id >= save.unlockedLevel && id < LEVELS.length) {
+      if (id >= save.unlockedLevel && id < TOTAL_LEVELS) {
         save.unlockedLevel = id + 1;
       }
-      save.coins += 50 + stars * 25;
+      save.coins += (level.isBoss ? 120 : 40) + stars * 20;
       persistSave(save);
       confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
       showResultModal(true, score, stars);
@@ -253,11 +304,11 @@ function showResultModal(won, score, stars) {
     : '💔';
   document.getElementById('modal-score').textContent = `Score: ${score}`;
   const btn = document.getElementById('btn-modal-primary');
-  btn.textContent = won ? (currentLevelId < LEVELS.length ? 'NEXT LEVEL' : 'REPLAY') : 'RETRY';
+  btn.textContent = won ? (currentLevelId < TOTAL_LEVELS ? 'NEXT LEVEL' : 'REPLAY') : 'RETRY';
   btn.onclick = () => {
     sound.click();
     modal.classList.add('hidden');
-    if (won && currentLevelId < LEVELS.length) startLevel(currentLevelId + 1);
+    if (won && currentLevelId < TOTAL_LEVELS) startLevel(currentLevelId + 1);
     else startLevel(currentLevelId);
   };
   modal.classList.remove('hidden');
@@ -307,28 +358,64 @@ canvas.addEventListener('pointerup', () => {
 
 canvas.addEventListener('pointercancel', () => { dragStart = null; });
 
-// Button wiring
-document.getElementById('btn-play').addEventListener('click', () => {
-  sound.click();
-  startLevel(save.unlockedLevel);
-});
+// Navigation buttons
+document.getElementById('btn-play').addEventListener('click', () => { sound.click(); startLevel(save.unlockedLevel); });
 document.getElementById('btn-levels').addEventListener('click', () => {
   sound.click();
+  viewedWorldIdx = getWorldForLevel(save.unlockedLevel).index;
   showScreen('map');
 });
-document.getElementById('btn-map-back').addEventListener('click', () => {
+document.getElementById('btn-world-prev').addEventListener('click', () => {
   sound.click();
-  showScreen('home');
+  viewedWorldIdx = Math.max(0, viewedWorldIdx - 1);
+  renderLevelMap();
 });
-document.getElementById('btn-game-back').addEventListener('click', () => {
+document.getElementById('btn-world-next').addEventListener('click', () => {
   sound.click();
-  showScreen('map');
+  viewedWorldIdx = Math.min(WORLDS.length - 1, viewedWorldIdx + 1);
+  renderLevelMap();
 });
+document.getElementById('btn-map-back').addEventListener('click', () => { sound.click(); showScreen('home'); });
+document.getElementById('btn-game-back').addEventListener('click', () => { sound.click(); showScreen('map'); });
 document.getElementById('btn-modal-map').addEventListener('click', () => {
   sound.click();
   document.getElementById('result-modal').classList.add('hidden');
   showScreen('map');
 });
+
+// Shop wiring
+document.getElementById('btn-shop').addEventListener('click', () => {
+  sound.click();
+  updateHomeUI();
+  document.getElementById('shop-modal').classList.remove('hidden');
+});
+document.getElementById('btn-shop-close').addEventListener('click', () => {
+  sound.click();
+  document.getElementById('shop-modal').classList.add('hidden');
+});
+document.getElementById('btn-shop-ad').addEventListener('click', () => {
+  sound.booster();
+  save.coins += 50;
+  persistSave(save);
+  updateHomeUI();
+});
+const SHOP_PRICES = { hammer: { cost: 100, qty: 2 }, swap: { cost: 120, qty: 2 }, bomb: { cost: 150, qty: 1 }, lives: { cost: 80, qty: 0 } };
+document.querySelectorAll('[data-buy]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.buy;
+    const item = SHOP_PRICES[key];
+    if (!item || save.coins < item.cost) { sound.invalid(); return; }
+    save.coins -= item.cost;
+    if (key === 'lives') save.lives = MAX_LIVES;
+    else save.boosters[key] = (save.boosters[key] || 0) + item.qty;
+    sound.booster();
+    persistSave(save);
+    updateHomeUI();
+    updateBoosterUI();
+  });
+});
+
+// Daily reward
 document.getElementById('btn-daily').addEventListener('click', () => {
   if (!canClaimDaily(save)) return;
   sound.win();
@@ -361,7 +448,6 @@ document.querySelectorAll('.booster-btn').forEach((btn) => {
   });
 });
 
-// Animation loop
 function loop(now) {
   const dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
@@ -369,9 +455,9 @@ function loop(now) {
     engine.update(dt);
     renderer.render(engine, now / 1000);
   }
-  rafId = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 
 updateHomeUI();
 setInterval(updateHomeUI, 1000);
-rafId = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
